@@ -1,194 +1,81 @@
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useRef,
-} from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import axiosInstance from '../services/axios';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X, ScanFace } from 'lucide-react';
+import { useAuth } from '../auth/AuthProvider';
+import { THEME } from '../pages/theme';
 
-const AuthContext = createContext(null);
-
-const AUTH_ENDPOINTS_NO_REFRESH = [
-  '/authentication/refresh_user_tokens',
-  '/authentication/user_logout',
-  '/authentication/login',
+const LINKS = [
+  { to: '/about', label: 'About' },
+  { to: '/features', label: 'Features' },
+  { to: '/pricing', label: 'Pricing' },
+  { to: '/contact', label: 'Contact' },
+  { to: '/privacy', label: 'Privacy' },
 ];
 
-const PUBLIC_PATHS = ['/', '/about', '/features', '/pricing', '/contact', '/privacy', '/login'];
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const { user, loading } = useAuth();
 
-let authInitPromise = null;
-let inflightRefreshPromise = null;
-
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  const navigate = useNavigate();
-  const location = useLocation();
-  const mountedRef = useRef(true);
-  const pathnameRef = useRef(location.pathname);
-  pathnameRef.current = location.pathname;
-
-  const clearSession = useCallback(({ redirectToLogin = false } = {}) => {
-    localStorage.removeItem('store_time');
-    authInitPromise = null;
-    if (mountedRef.current) {
-      setUser(null);
-    }
-    if (redirectToLogin && !PUBLIC_PATHS.includes(pathnameRef.current)) {
-      navigate('/login', { replace: true });
-    }
-  }, [navigate]);
-
-  // Single-flight token refresh shared by proactive timer & 401/403 interceptor
-  const refreshToken = useCallback(async ({ redirectOnFailure = false } = {}) => {
-    if (inflightRefreshPromise) {
-      return inflightRefreshPromise;
-    }
-
-    inflightRefreshPromise = (async () => {
-      try {
-        await axiosInstance.get('/authentication/refresh_user_tokens', {
-          _skipAuthRefresh: true,
-        });
-        localStorage.setItem('store_time', Date.now().toString());
-        return true;
-      } catch (error) {
-        clearSession({ redirectToLogin: redirectOnFailure });
-        return false;
-      } finally {
-        inflightRefreshPromise = null;
-      }
-    })();
-
-    return inflightRefreshPromise;
-  }, [clearSession]);
-
-  const fetchUserDetails = useCallback(async () => {
-    const response = await axiosInstance.get('/authentication/get_user_details', {
-      _skipAuthRefresh: true,
-    });
-    return response.data;
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onResize = () => window.innerWidth >= 768 && setOpen(false);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
-  const logout = useCallback(async () => {
-    try {
-      await axiosInstance.post(
-        '/authentication/user_logout',
-        null,
-        { _skipAuthRefresh: true }
-      );
-    } finally {
-      clearSession({ redirectToLogin: true });
-    }
-  }, [clearSession]);
-
-  // Attach reactive 401/403 refresh-and-retry interceptor once
-  useEffect(() => {
-    const interceptorId = axiosInstance.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        const originalRequest = error?.config;
-        const status = error?.response?.status;
-        const url = originalRequest?.url || '';
-
-        const isAuthEndpoint = AUTH_ENDPOINTS_NO_REFRESH.some((path) => url.includes(path));
-        if (
-          !originalRequest ||
-          originalRequest._retry ||
-          originalRequest._skipAuthRefresh ||
-          isAuthEndpoint ||
-          (status !== 401 && status !== 403)
-        ) {
-          return Promise.reject(error);
-        }
-
-        originalRequest._retry = true;
-        const refreshed = await refreshToken({ redirectOnFailure: false });
-        if (!refreshed) {
-          return Promise.reject(error);
-        }
-
-        return axiosInstance(originalRequest);
-      }
-    );
-
-    return () => {
-      axiosInstance.interceptors.response.eject(interceptorId);
-    };
-  }, [refreshToken]);
-
-  // Initial session recovery + proactive refresh timer
-  useEffect(() => {
-    mountedRef.current = true;
-
-    const initializeAuth = async () => {
-      if (!authInitPromise) {
-        authInitPromise = (async () => {
-          try {
-            return await fetchUserDetails();
-          } catch (err) {
-            const status = err?.response?.status;
-            if (status === 401 || status === 403) {
-              const refreshed = await refreshToken({ redirectOnFailure: false });
-              if (refreshed) {
-                try {
-                  return await fetchUserDetails();
-                } catch {
-                  return null;
-                }
-              }
-            }
-            return null;
-          }
-        })();
-      }
-
-      const authenticatedUser = await authInitPromise;
-      // Allow future re-checks if unauthenticated so post-login flows aren't stuck
-      if (!authenticatedUser) {
-        authInitPromise = null;
-      }
-
-      if (!mountedRef.current) return;
-      setUser(authenticatedUser);
-      setLoading(false);
-    };
-
-    initializeAuth();
-
-    const REFRESH_INTERVAL = 9 * 60 * 1000;
-    const checkAndRefresh = () => {
-      const storeTime = localStorage.getItem('store_time');
-      if (!storeTime) return;
-      const parsed = Number.parseInt(storeTime, 10);
-      if (Number.isNaN(parsed)) return;
-
-      if (Date.now() - parsed >= REFRESH_INTERVAL) {
-        refreshToken({ redirectOnFailure: false });
-      }
-    };
-
-    const timer = setInterval(checkAndRefresh, 60 * 1000);
-
-    return () => {
-      mountedRef.current = false;
-      clearInterval(timer);
-    };
-  }, [fetchUserDetails, refreshToken]);
+  const cta = user ? { to: '/dashboard', label: 'Dashboard' } : { to: '/contact', label: 'Book a demo' };
 
   return (
-    <AuthContext.Provider
-      value={{ user, setUser, logout, refreshToken, loading }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
+    <header style={THEME} className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8">
+      <nav
+        aria-label="Main navigation"
+        style={scrolled || open ? { background: 'var(--bg-80)' } : undefined}
+        className={`relative mx-auto flex max-w-[1400px] items-center justify-between rounded-full border py-2 pl-3 pr-2 transition-all duration-300 ${
+          scrolled || open ? ' shadow-[0_10px_40px_-20px_rgba(0,0,0,0.15)] backdrop-blur-sm' : 'border-transparent'
+        }`}
+      >
+        <Link to="/" aria-label="Presence home" className="group flex items-center gap-2.5 text-[var(--fg)]">
+          <span className="grid h-9 w-9 place-items-center rounded-full flex items-center justify-center content-center transition-transform duration-300">
+            <img src="/logo.png" className="w-9/10 h-9/10 object-contain object-center" alt="" />
+          </span>
+          <span className="text-lg font-semibold tracking-tight">Presence</span>
+        </Link>
 
-export function useAuth() {
-  return useContext(AuthContext);
+        <div className="hidden items-center gap-8 md:flex">
+          {LINKS.map((l) => (
+            <Link key={l.to} to={l.to} className={`text-sm transition-colors ${pathname === l.to ? 'text-[var(--fg)]' : 'text-[var(--muted)] hover:text-[var(--fg)]'}`}>
+              {l.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="hidden items-center gap-3 md:flex">
+          {!user && !loading && <Link to="/login" className="px-3 text-sm text-[var(--muted)] transition-colors hover:text-[var(--fg)]">Log in</Link>}
+          <Link to={cta.to} className="rounded-full bg-[var(--btn-bg)] px-5 py-2.5 text-sm font-medium text-[var(--btn-fg)] transition-transform hover:scale-[1.04]">
+            {cta.label}
+          </Link>
+        </div>
+
+        <button onClick={() => setOpen((v) => !v)} aria-label="Toggle menu" aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-full border border-[var(--line)] text-[var(--fg)] md:hidden">
+          {open ? <X size={18} /> : <Menu size={18} />}
+        </button>
+
+        {open && (
+          <div style={{ background: 'var(--bg-95)' }} className="absolute left-0 right-0 top-full mt-2 flex flex-col gap-1 rounded-3xl border border-[var(--line)] p-4 backdrop-blur-xl md:hidden">
+            {LINKS.map((l) => (
+              <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base text-[var(--fg)] hover:bg-black/5">{l.label}</Link>
+            ))}
+            <Link to={cta.to} onClick={() => setOpen(false)} className="mt-2 rounded-full bg-[var(--btn-bg)] py-3 text-center text-sm font-medium text-[var(--btn-fg)]">{cta.label}</Link>
+          </div>
+        )}
+      </nav>
+    </header>
+  );
 }

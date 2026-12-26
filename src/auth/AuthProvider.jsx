@@ -1,56 +1,158 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+} from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axiosInstance from '../services/axios';
 
 const AuthContext = createContext(null);
-let authInitializationPromise = null;
+
+const AUTH_ENDPOINTS_NO_REFRESH = [
+  '/authentication/refresh_user_tokens',
+  '/authentication/user_logout',
+  '/authentication/login',
+];
+
+const PUBLIC_PATHS = ['/', '/about', '/features', '/pricing', '/contact', '/privacy', '/login'];
+
+let authInitPromise = null;
+let inflightRefreshPromise = null;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
-  const mountedRef = useRef(true);
 
-  const handleLogoutLocally = useCallback(() => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const mountedRef = useRef(true);
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
+
+  const clearSession = useCallback(({ redirectToLogin = false } = {}) => {
     localStorage.removeItem('store_time');
-    setUser(null);
-    navigate('/login');
+    authInitPromise = null;
+    if (mountedRef.current) {
+      setUser(null);
+    }
+    if (redirectToLogin && !PUBLIC_PATHS.includes(pathnameRef.current)) {
+      navigate('/login', { replace: true });
+    }
   }, [navigate]);
 
-  // Manual or forced refresh trigger
-  const refreshToken = useCallback(async () => {
-    try {
-      await axiosInstance.get('/authentication/refresh_user_tokens');
-      localStorage.setItem('store_time', Date.now().toString());
-    } catch (error) {
-      console.error('Proactive token refresh failed:', error);
-      handleLogoutLocally();
+  // Single-flight token refresh shared by proactive timer & 401/403 interceptor
+  const refreshToken = useCallback(async ({ redirectOnFailure = false } = {}) => {
+    if (inflightRefreshPromise) {
+      return inflightRefreshPromise;
     }
-  }, [handleLogoutLocally]);
 
-  const logout = async () => {
+    inflightRefreshPromise = (async () => {
+      try {
+        await axiosInstance.get('/authentication/refresh_user_tokens', {
+          _skipAuthRefresh: true,
+        });
+        localStorage.setItem('store_time', Date.now().toString());
+        return true;
+      } catch (error) {
+        clearSession({ redirectToLogin: redirectOnFailure });
+        return false;
+      } finally {
+        inflightRefreshPromise = null;
+      }
+    })();
+
+    return inflightRefreshPromise;
+  }, [clearSession]);
+
+  const fetchUserDetails = useCallback(async () => {
+    const response = await axiosInstance.get('/authentication/get_user_details', {
+      _skipAuthRefresh: true,
+    });
+    return response.data;
+  }, []);
+
+  const logout = useCallback(async () => {
     try {
-      await axiosInstance.post('/authentication/user_logout');
+      await axiosInstance.post(
+        '/authentication/user_logout',
+        null,
+        { _skipAuthRefresh: true }
+      );
     } finally {
-      handleLogoutLocally();
+      clearSession({ redirectToLogin: true });
     }
-  };
+  }, [clearSession]);
 
-  // Proactive Refresh Timer & Initial Session Check
+  // Attach reactive 401/403 refresh-and-retry interceptor once
   useEffect(() => {
-    let timer;
+    const interceptorId = axiosInstance.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        const originalRequest = error?.config;
+        const status = error?.response?.status;
+        const url = originalRequest?.url || '';
+
+        const isAuthEndpoint = AUTH_ENDPOINTS_NO_REFRESH.some((path) => url.includes(path));
+        if (
+          !originalRequest ||
+          originalRequest._retry ||
+          originalRequest._skipAuthRefresh ||
+          isAuthEndpoint ||
+          (status !== 401 && status !== 403)
+        ) {
+          return Promise.reject(error);
+        }
+
+        originalRequest._retry = true;
+        const refreshed = await refreshToken({ redirectOnFailure: false });
+        if (!refreshed) {
+          return Promise.reject(error);
+        }
+
+        return axiosInstance(originalRequest);
+      }
+    );
+
+    return () => {
+      axiosInstance.interceptors.response.eject(interceptorId);
+    };
+  }, [refreshToken]);
+
+  // Initial session recovery + proactive refresh timer
+  useEffect(() => {
     mountedRef.current = true;
 
-    // Check who is logged in when the app first loads
     const initializeAuth = async () => {
-      if (!authInitializationPromise) {
-        authInitializationPromise = axiosInstance
-          .get('/authentication/get_user_details')
-          .then((response) => response.data)
-          .catch(() => null);
+      if (!authInitPromise) {
+        authInitPromise = (async () => {
+          try {
+            return await fetchUserDetails();
+          } catch (err) {
+            const status = err?.response?.status;
+            if (status === 401 || status === 403) {
+              const refreshed = await refreshToken({ redirectOnFailure: false });
+              if (refreshed) {
+                try {
+                  return await fetchUserDetails();
+                } catch {
+                  return null;
+                }
+              }
+            }
+            return null;
+          }
+        })();
       }
 
-      const authenticatedUser = await authInitializationPromise;
+      const authenticatedUser = await authInitPromise;
+      // Allow future re-checks if unauthenticated so post-login flows aren't stuck
+      if (!authenticatedUser) {
+        authInitPromise = null;
+      }
+
       if (!mountedRef.current) return;
       setUser(authenticatedUser);
       setLoading(false);
@@ -58,32 +160,30 @@ export function AuthProvider({ children }) {
 
     initializeAuth();
 
-    // PROACTIVE TIME LOGIC: 
-    // Access tokens last ~15 mins. We proactively refresh every 9 minutes (540,000 ms).
-    const REFRESH_INTERVAL = 9 * 60 * 1000; 
-
+    const REFRESH_INTERVAL = 9 * 60 * 1000;
     const checkAndRefresh = () => {
       const storeTime = localStorage.getItem('store_time');
-      if (storeTime) {
-        const elapsed = Date.now() - parseInt(storeTime, 10);
-        if (elapsed >= REFRESH_INTERVAL) {
-          console.log('Proactive timer triggered: Refreshing access token before expiration...');
-          refreshToken();
-        }
+      if (!storeTime) return;
+      const parsed = Number.parseInt(storeTime, 10);
+      if (Number.isNaN(parsed)) return;
+
+      if (Date.now() - parsed >= REFRESH_INTERVAL) {
+        refreshToken({ redirectOnFailure: false });
       }
     };
 
-    // Run the check every 60 seconds (1 minute)
-    timer = setInterval(checkAndRefresh, 60 * 1000);
+    const timer = setInterval(checkAndRefresh, 60 * 1000);
 
     return () => {
       mountedRef.current = false;
       clearInterval(timer);
     };
-  }, [refreshToken]);
+  }, [fetchUserDetails, refreshToken]);
 
   return (
-    <AuthContext.Provider value={{ user, setUser, logout, refreshToken, loading }}>
+    <AuthContext.Provider
+      value={{ user, setUser, logout, refreshToken, loading }}
+    >
       {children}
     </AuthContext.Provider>
   );
