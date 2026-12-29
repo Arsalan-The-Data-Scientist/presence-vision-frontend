@@ -1,18 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Calendar, Layers } from "lucide-react";
+import { ArrowUpRight, Layers, RefreshCw } from "lucide-react";
 import api from "../../../../services/axios";
 import AttendanceLogTable from "./Components/AttendanceLogTable";
-
-const formatDate = (value) => {
-  if (!value) return "Date unavailable";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "Date unavailable";
-  return d.toLocaleDateString(undefined, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
 
 export default function AttendanceLogTab({ isActive = true }) {
   const [sections, setSections] = useState([]);
@@ -58,67 +47,101 @@ export default function AttendanceLogTab({ isActive = true }) {
 
   if (loading && sections.length === 0) {
     return (
-      <div className="flex h-full w-full items-center justify-center text-[var(--muted)]">
-        Loading sections...
+      <div className="flex h-64 w-full items-center justify-center rounded-[2rem] border border-[var(--line)] bg-white/80 text-sm text-[var(--muted)]">
+        Loading sections…
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-full w-full items-center justify-center text-red-600">
-        {error}
+      <div className="flex h-64 w-full flex-col items-center justify-center gap-3 rounded-[2rem] border border-rose-500/20 bg-rose-500/5 p-6 text-center">
+        <p className="text-sm font-medium text-rose-700">{error}</p>
+        <button
+          type="button"
+          onClick={() => loadSections()}
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-semibold text-[var(--fg)] hover:border-[var(--accent-line)]"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Retry
+        </button>
       </div>
     );
   }
 
   if (sections.length === 0) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center text-center">
+      <div className="flex h-64 w-full flex-col items-center justify-center rounded-[2rem] border border-[var(--line)] bg-white/80 p-6 text-center">
         <Layers className="h-10 w-10 text-[var(--muted)]" />
-        <p className="mt-3 text-base font-medium text-[var(--fg)]">No sections yet</p>
+        <p className="mt-3 text-base font-semibold text-[var(--fg)]">No sections yet</p>
+        <p className="mt-1 text-xs text-[var(--muted)]">
+          Create a section first to inspect attendance logs.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full w-full flex-col">
-      <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
-        <h1 className="text-xl font-semibold text-[var(--fg)]">
-          Attendance Logs · {sections.length} Sections
-        </h1>
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
+        <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
+          Total Sections - {sections.length}
+        </h2>
+
+        <button
+          type="button"
+          onClick={() => loadSections()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent-line)] hover:text-[var(--accent)] disabled:opacity-60"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
       </div>
 
-      <div className="grid flex-1 grid-cols-1 gap-5 overflow-y-auto pt-6 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map((section, idx) => (
-          <button
-            key={section.id ?? section._id ?? `${section.name}-${idx}`}
-            type="button"
-            onClick={() => setSelectedSection(section)}
-            className="group rounded-[2rem] border border-[var(--line)] bg-white p-6 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-[var(--accent-line)]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <span className="rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
-                {section.course_code || "COURSE"}
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]" />
-            </div>
+      <div className="flex flex-wrap items-start gap-6">
+        {sections.map((section, idx) => {
+          const title = section.name || "Untitled Section";
+          const initial = (
+            section.teacher?.username?.[0] ||
+            title?.[0] ||
+            "S"
+          ).toUpperCase();
 
-            <h3 className="mt-4 text-lg font-semibold text-[var(--fg)]">
-              {section.name || "Untitled Section"}
-            </h3>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              {section.course_name || "—"}
-            </p>
+          return (
+            <button
+              key={section.id ?? section._id ?? `${title}-${idx}`}
+              type="button"
+              onClick={() => setSelectedSection(section)}
+              className="group w-full max-w-[440px] rounded-[2rem] border border-[var(--line)] bg-white p-7 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-line)] hover:shadow-md"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent)]">
+                  {section.course_code || "COURSE"}
+                </span>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)] transition-colors group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)]">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
 
-            <div className="mt-4 flex items-center gap-2 text-xs text-[var(--muted)]">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>
-                Created {formatDate(section.created_at ?? section.created_on)}
-              </span>
-            </div>
-          </button>
-        ))}
+              <h3 className="mt-5 text-xl font-semibold tracking-tight text-[var(--fg)]">
+                {title}
+              </h3>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                {section.course_name || "—"}
+              </p>
+
+              <div className="mt-6 flex items-center gap-3 border-t border-[var(--line)] pt-4">
+                <span className="grid h-7 w-7 place-items-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent)]">
+                  {initial}
+                </span>
+                <span className="text-sm text-[var(--muted)] transition-colors group-hover:text-[var(--fg)]">
+                  Tap to view attendance log
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
