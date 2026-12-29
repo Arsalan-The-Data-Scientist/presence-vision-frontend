@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, Layers, BookOpen, ScanFace, ShieldX, Loader2 } from 'lucide-react';
+import { LayoutDashboard, Layers, ClipboardList, ShieldX, Loader2 } from 'lucide-react';
 import OverviewTab from './Tabs/OverviewTab';
 import SectionsTab from './Tabs/SectionsTab/SectionsTab';
 import EnrollmentTab from './Tabs/EnrollmentTab/EnrollmentTab';
 import AttendanceTab from './Tabs/AttendanceTab/AttendanceTab';
+import AttendanceLogTab from './Tabs/AttendanceLogTab/AttendanceLogTab';
 import api from '../../services/axios';
 import { THEME } from '../../pages/theme';
 
@@ -13,6 +14,7 @@ const NAV = [
   { id: 'sections', label: 'Sections', icon: Layers, blurb: 'Manage your class sections' },
   { id: 'enrollment', label: 'Enrollment', icon: Layers, blurb: 'Enroll Students In Sections' },
   { id: 'attendance', label: 'Attendance', icon: Layers, blurb: 'Strat Section Attendance' },
+  { id: 'attendance-log', label: 'Attendance Log', icon: ClipboardList, blurb: 'View Section Attendance Logs' },
 ];
 
 /* ── Tab registry: id → component ───────────────────────────── */
@@ -21,6 +23,7 @@ const TAB_COMPONENTS = {
   sections: SectionsTab,
   enrollment: EnrollmentTab,
   attendance: AttendanceTab,
+  'attendance-log': AttendanceLogTab,
 };
 
 function MainDashboard() {
