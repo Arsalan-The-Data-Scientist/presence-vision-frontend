@@ -50,7 +50,7 @@ export function ThemeToggle() {
             title={`${label} theme`}
             aria-label={`${label} theme`}
             aria-pressed={isActive}
-            onClick={() => setTheme(value)}
+            onClick={(e) => setTheme(value, e)}
             className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${
               isActive
                 ? 'bg-background text-foreground shadow-sm'
