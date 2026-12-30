@@ -65,6 +65,7 @@ export function SpotlightCard({
 
   return (
     <MotionTag
+      {...props}
       ref={ref}
       variants={dashItem}
       whileHover={{ y: -3, transition: dashSpring }}
@@ -72,7 +73,6 @@ export function SpotlightCard({
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       className={`pv-spotlight relative overflow-hidden ${className}`}
-      {...props}
     >
       <span aria-hidden="true" className="pv-spotlight-layer" />
       <div className="relative z-10 h-full w-full">{children}</div>

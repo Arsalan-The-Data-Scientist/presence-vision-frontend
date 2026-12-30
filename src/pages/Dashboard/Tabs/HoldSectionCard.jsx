@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowUpRight, ScanFace, Check, Users } from 'lucide-react';
+import { SpotlightCard } from '../components/DashboardEffects';
 
 const HOLD_DURATION = 1100; // ms
 
@@ -141,8 +142,8 @@ export function HoldSectionCard({ section, onOpen, actionLabel, mode = 'enroll' 
       : actionLabel;
 
   return (
-    <button
-      type="button"
+    <SpotlightCard
+      as="button"
       onMouseDown={startHold}
       onMouseLeave={stopHold}
       onTouchStart={startHold}
@@ -321,7 +322,7 @@ export function HoldSectionCard({ section, onOpen, actionLabel, mode = 'enroll' 
           </span>
         )}
       </div>
-    </button>
+    </SpotlightCard>
   );
 }
 

@@ -4,9 +4,9 @@ import { ArrowLeft, CheckCircle2, ChevronDown, Search, XCircle } from "lucide-re
 import api from "../../../../../services/axios";
 
 const COLORS = {
-  green: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  yellow: "bg-amber-50 text-amber-700 border-amber-200",
-  red: "bg-rose-50 text-rose-700 border-rose-200",
+  green: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+  yellow: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+  red: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
 };
 
 const formatDate = (value) => {
@@ -65,7 +65,7 @@ export default function AttendanceLogTable({ section, onBack }) {
   const meta = log?.section ?? section ?? {};
   const students = Array.isArray(log?.students) ? log.students : [];
   const sessions = Array.isArray(log?.sessions) ? log.sessions : [];
-  const totalSessions = log?.total_sessions ?? sessions.length;
+  const totalSessions = log?.total_days ?? log?.total_sessions ?? sessions.length;
   const createdLabel = formatDate(meta.created_at ?? meta.created_on);
 
   const avgPercentage = useMemo(() => {
@@ -92,7 +92,7 @@ export default function AttendanceLogTable({ section, onBack }) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[2rem] border border-[var(--line)] bg-white p-6 text-[var(--fg)] shadow-sm">
+      <div className="rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--fg)] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-5">
           <div>
             <button
@@ -129,7 +129,7 @@ export default function AttendanceLogTable({ section, onBack }) {
               </div>
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-right">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                  Sessions
+                  Lecture Days
                 </p>
                 <p className="text-sm font-semibold text-[var(--fg)]">{totalSessions}</p>
               </div>
@@ -146,7 +146,7 @@ export default function AttendanceLogTable({ section, onBack }) {
         </div>
 
         {error && (
-          <div className="mt-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700">
+          <div className="mt-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
             {error}
           </div>
         )}
@@ -167,7 +167,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search name or roll no…"
-                  className="w-full rounded-full border border-[var(--line)] bg-[var(--bg)] py-2 pr-4 pl-10 text-xs text-[var(--fg)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:bg-white focus:outline-none"
+                  className="w-full rounded-full border border-[var(--line)] bg-[var(--bg)] py-2 pr-4 pl-10 text-xs text-[var(--fg)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none"
                 />
               </div>
 
@@ -186,13 +186,8 @@ export default function AttendanceLogTable({ section, onBack }) {
                       onClick={() => setLevelFilter(pill.id)}
                       className={`relative rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         active
-<<<<<<< HEAD
-                          ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                          : "border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--fg)]"
-=======
                           ? "border-transparent text-[var(--accent)]"
                           : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]"
->>>>>>> cf31e53562e8582329a374c71348b23bf0691d8a
                       }`}
                     >
                       {active && (
@@ -221,9 +216,25 @@ export default function AttendanceLogTable({ section, onBack }) {
                       <th className="px-4 py-3.5 text-right">Session log</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--line)] bg-white">
+                  <tbody className="divide-y divide-[var(--line)] bg-[var(--surface)]">
                     {filteredStudents.map((student) => {
                       const records = Array.isArray(student.records) ? student.records : [];
+                      const sessionLogs =
+                        Array.isArray(student.session_logs) && student.session_logs.length > 0
+                          ? student.session_logs
+                          : sessions.length > 0
+                            ? sessions.map((session) => {
+                                const record = records.find(
+                                  (item) => item.session_id === session.id
+                                );
+                                return {
+                                  ...(record ?? {}),
+                                  session_id: session.id,
+                                  session_started_at: session.created_at,
+                                  week: session.week,
+                                };
+                              })
+                            : records;
                       const isOpen = openId === student.id;
 
                       return (
@@ -258,10 +269,14 @@ export default function AttendanceLogTable({ section, onBack }) {
                                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                   isOpen
                                     ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                                    : "border-[var(--line)] bg-white text-[var(--fg)] hover:border-[var(--accent-line)]"
+                                    : "border-[var(--line)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--accent-line)]"
                                 }`}
                               >
-                                <span>{isOpen ? "Hide log" : "Session log"}</span>
+                                <span>
+                                  {isOpen
+                                    ? "Hide log"
+                                    : `Session log (${sessionLogs.length})`}
+                                </span>
                                 <ChevronDown
                                   className={`h-3.5 w-3.5 transition-transform ${
                                     isOpen ? "rotate-180" : ""
@@ -272,92 +287,90 @@ export default function AttendanceLogTable({ section, onBack }) {
                           </tr>
 
                           <AnimatePresence initial={false}>
-                          {isOpen && (
-
-                            <tr className="bg-[var(--bg)]/60">
-                              <td colSpan={5} className="px-4 py-4">
-                                {sessions.length === 0 ? (
-
-                            <motion.tr
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 0.2 }}
-                              className="bg-[var(--bg)]/60"
-                            >
-                              <td colSpan={5} className="p-0">
-                                <motion.div
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: "auto", opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                  className="overflow-hidden px-4 py-4"
-                                >
-                                {sessionLogs.length === 0 ? (
-
-                                  <p className="text-xs text-[var(--muted)]">
-                                    No sessions recorded yet.
-                                  </p>
-                                ) : (
-                                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                    {sessions.map((session) => {
-                                      const record = records.find(
-                                        (r) => r.session_id === session.id
-                                      );
-                                      const joinedTime = formatTime(record?.joined_at);
-                                      const present = Boolean(record?.present);
-
-                                      return (
-
-                                        <div
-                                          key={session.id}
-                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white px-4 py-2.5 text-xs"
-
-                                        <motion.div
-                                          key={entry.session_id ?? `${student.id}-${idx}`}
-                                          initial={{ opacity: 0, y: 8 }}
-                                          animate={{ opacity: 1, y: 0 }}
-                                          transition={{ delay: Math.min(idx * 0.03, 0.24), duration: 0.25 }}
-                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs transition-colors hover:border-[var(--accent-line)]">
-                                          <div className="min-w-0">
-                                            <p className="font-semibold text-[var(--fg)]">
-                                              Week {session.week}
-                                            </p>
-                                            <p className="truncate text-[var(--muted)]">
-                                              {formatDate(session.created_at) ?? "—"}
-                                              {formatTime(session.created_at)
-                                                ? ` · ${formatTime(session.created_at)}`
-                                                : ""}
-                                            </p>
-                                          </div>
-                                          <span
-                                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                                              present
-                                                ? "bg-emerald-50 text-emerald-700"
-                                                : "bg-rose-50 text-rose-700"
-                                            }`}
-                                          >
-                                            {present ? (
-                                              <>
-                                                <CheckCircle2 className="h-3 w-3" />
-                                                Present{joinedTime ? ` · ${joinedTime}` : ""}
-                                              </>
-                                            ) : (
-                                              <>
-                                                <XCircle className="h-3 w-3" />
-                                                Absent
-                                              </>
-                                            )}
-                                          </span>
-                                        </motion.div>
-                                      );
-                                    })}
-                                  </div>
-                                )}
-                                </motion.div>
-                              </td>
-                            </motion.tr>
-                          )}
+                            {isOpen && (
+                              <motion.tr
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                className="bg-[var(--bg)]/60"
+                              >
+                                <td colSpan={5} className="p-0">
+                                  <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: "auto", opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                    className="overflow-hidden px-4 py-4"
+                                  >
+                                    {sessionLogs.length === 0 ? (
+                                      <p className="text-xs text-[var(--muted)]">
+                                        No sessions recorded yet.
+                                      </p>
+                                    ) : (
+                                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                        {sessionLogs.map((entry, idx) => {
+                                          const fallbackSession = sessions.find(
+                                            (session) => session.id === entry.session_id
+                                          );
+                                          const startedAt =
+                                            entry.session_started_at ??
+                                            entry.created_at ??
+                                            fallbackSession?.created_at;
+                                          const weekNum =
+                                            entry.week ?? fallbackSession?.week ?? 1;
+                                          const joinedTime = formatTime(entry.joined_at);
+                                          const present = Boolean(entry.present);
+                                          return (
+                                            <motion.div
+                                              key={entry.session_id ?? `${student.id}-${idx}`}
+                                              initial={{ opacity: 0, y: 8 }}
+                                              animate={{ opacity: 1, y: 0 }}
+                                              transition={{
+                                                delay: Math.min(idx * 0.03, 0.24),
+                                                duration: 0.25,
+                                              }}
+                                              className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs transition-colors hover:border-[var(--accent-line)]"
+                                            >
+                                              <div className="min-w-0">
+                                                <p className="font-semibold text-[var(--fg)]">
+                                                  Week {weekNum}
+                                                </p>
+                                                <p className="truncate text-[var(--muted)]">
+                                                  {formatDate(startedAt) ?? "—"}
+                                                  {formatTime(startedAt)
+                                                    ? ` · ${formatTime(startedAt)}`
+                                                    : ""}
+                                                </p>
+                                              </div>
+                                              <span
+                                                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                                                  present
+                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                                    : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+                                                }`}
+                                              >
+                                                {present ? (
+                                                  <>
+                                                    <CheckCircle2 className="h-3 w-3" />
+                                                    Present{joinedTime ? ` · ${joinedTime}` : ""}
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                    <XCircle className="h-3 w-3" />
+                                                    Absent
+                                                  </>
+                                                )}
+                                              </span>
+                                            </motion.div>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
+                                  </motion.div>
+                                </td>
+                              </motion.tr>
+                            )}
                           </AnimatePresence>
                         </Fragment>
                       );
@@ -367,7 +380,7 @@ export default function AttendanceLogTable({ section, onBack }) {
               </div>
 
               {filteredStudents.length === 0 && (
-                <p className="bg-white p-6 text-center text-sm text-[var(--muted)]">
+                <p className="bg-[var(--surface)] p-6 text-center text-sm text-[var(--muted)]">
                   {students.length === 0
                     ? "No students enrolled yet."
                     : "No students match your current filter."}
