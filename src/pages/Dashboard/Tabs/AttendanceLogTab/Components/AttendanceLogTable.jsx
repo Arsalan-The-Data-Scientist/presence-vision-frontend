@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, CheckCircle2, ChevronDown, Search, XCircle } from "lucide-react";
 import api from "../../../../../services/axios";
 
@@ -183,13 +184,20 @@ export default function AttendanceLogTable({ section, onBack }) {
                       key={pill.id}
                       type="button"
                       onClick={() => setLevelFilter(pill.id)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`relative rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         active
-                          ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                          ? "border-transparent text-[var(--accent)]"
                           : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]"
                       }`}
                     >
-                      {pill.label}
+                      {active && (
+                        <motion.span
+                          layoutId="pv-log-filter-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)]"
+                        />
+                      )}
+                      <span className="relative z-10">{pill.label}</span>
                     </button>
                   );
                 })}
@@ -267,9 +275,23 @@ export default function AttendanceLogTable({ section, onBack }) {
                             </td>
                           </tr>
 
+                          <AnimatePresence initial={false}>
                           {isOpen && (
-                            <tr className="bg-[var(--bg)]/60">
-                              <td colSpan={5} className="px-4 py-4">
+                            <motion.tr
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="bg-[var(--bg)]/60"
+                            >
+                              <td colSpan={5} className="p-0">
+                                <motion.div
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: "auto", opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                  className="overflow-hidden px-4 py-4"
+                                >
                                 {sessionLogs.length === 0 ? (
                                   <p className="text-xs text-[var(--muted)]">
                                     No sessions recorded yet.
@@ -290,9 +312,12 @@ export default function AttendanceLogTable({ section, onBack }) {
                                       const present = Boolean(entry.present);
 
                                       return (
-                                        <div
+                                        <motion.div
                                           key={entry.session_id ?? `${student.id}-${idx}`}
-                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs"
+                                          initial={{ opacity: 0, y: 8 }}
+                                          animate={{ opacity: 1, y: 0 }}
+                                          transition={{ delay: Math.min(idx * 0.03, 0.24), duration: 0.25 }}
+                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs transition-colors hover:border-[var(--accent-line)]"
                                         >
                                           <div className="min-w-0">
                                             <p className="font-semibold text-[var(--fg)]">
@@ -324,14 +349,16 @@ export default function AttendanceLogTable({ section, onBack }) {
                                               </>
                                             )}
                                           </span>
-                                        </div>
+                                        </motion.div>
                                       );
                                     })}
                                   </div>
                                 )}
+                                </motion.div>
                               </td>
-                            </tr>
+                            </motion.tr>
                           )}
+                          </AnimatePresence>
                         </Fragment>
                       );
                     })}

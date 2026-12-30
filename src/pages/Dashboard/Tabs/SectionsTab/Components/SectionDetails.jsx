@@ -1,6 +1,8 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../../../../services/axios';
 import { ArrowLeft, Trash2, AlertTriangle, Save, Users, UserCheck } from 'lucide-react';
+import { SpotlightCard, dashStagger } from '../../../components/DashboardEffects';
 
 const HOLD_DURATION = 1500;
 
@@ -180,29 +182,36 @@ function SectionDetails({ section, onClose, onSuccess }) {
               <p className="text-xs text-[var(--muted)] mt-1">Enroll students using the Enrollment tab.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <motion.div
+              variants={dashStagger}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
               {enrolledStudents.map((student) => (
-                <div
+                <SpotlightCard
                   key={student.id || student.registration_number}
-                  className="group relative flex items-center justify-between p-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm hover:border-[var(--accent-line)] transition-all"
+                  className="group p-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm hover:border-[var(--accent-line)] transition-[border-color,box-shadow]"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent)]">
-                      {(student.name || '?').trim().charAt(0).toUpperCase()}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent)]">
+                        {(student.name || '?').trim().charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-semibold text-[var(--fg)] truncate">{student.name}</h4>
+                        <p className="text-xs text-[var(--accent)] font-mono truncate">{student.registration_number}</p>
+                        <p className="text-[11px] text-[var(--muted)] truncate">{student.department || 'General'}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-[var(--fg)] truncate">{student.name}</h4>
-                      <p className="text-xs text-[var(--accent)] font-mono truncate">{student.registration_number}</p>
-                      <p className="text-[11px] text-[var(--muted)] truncate">{student.department || 'General'}</p>
-                    </div>
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                      <UserCheck size={12} />
+                      Enrolled
+                    </span>
                   </div>
-                  <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                    <UserCheck size={12} />
-                    Enrolled
-                  </span>
-                </div>
+                </SpotlightCard>
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
 
@@ -256,14 +265,16 @@ function SectionDetails({ section, onClose, onSuccess }) {
         </div>
       </form>
 
-      {confirmOpen && (
-        <DeleteConfirmModal
-          sectionName={originalValues.name}
-          deleting={deleting}
-          onCancel={() => setConfirmOpen(false)}
-          onConfirm={performDelete}
-        />
-      )}
+      <AnimatePresence>
+        {confirmOpen && (
+          <DeleteConfirmModal
+            sectionName={originalValues.name}
+            deleting={deleting}
+            onCancel={() => setConfirmOpen(false)}
+            onConfirm={performDelete}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -309,13 +320,23 @@ function DeleteConfirmModal({ sectionName, deleting, onCancel, onConfirm }) {
   }, [deleting, onCancel]);
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !deleting) onCancel();
       }}
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-[var(--line)] bg-[var(--surface)] p-8 shadow-2xl">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 8 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+        className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-[var(--line)] bg-[var(--surface)] p-8 shadow-2xl"
+      >
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-600">
             <AlertTriangle size={24} />
@@ -372,8 +393,8 @@ function DeleteConfirmModal({ sectionName, deleting, onCancel, onConfirm }) {
         <p className="mt-4 text-center text-xs text-[var(--muted)] font-mono">
           Hold for {HOLD_DURATION / 1000}s to confirm
         </p>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

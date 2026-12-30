@@ -1,7 +1,9 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import api from '../../../../services/axios.js';
 import TakeSectionAttendance from './Components/TakeSectionAttendance';
 import { Layers, ArrowUpRight } from 'lucide-react';
+import { SpotlightCard, dashStagger } from '../../components/DashboardEffects';
 
 export default function AttendanceTab({ isActive = true, staffDetails }) {
     const [sections, setSections] = useState([]);
@@ -91,20 +93,26 @@ export default function AttendanceTab({ isActive = true, staffDetails }) {
                 </span>
             </div>
 
-            <div className="w-full flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5 pt-6 overflow-y-auto pr-1 items-start content-start">
+            <motion.div
+                variants={dashStagger}
+                initial="hidden"
+                animate="show"
+                className="w-full flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5 pt-6 overflow-y-auto pr-1 items-start content-start"
+            >
                 {sections.map((section) => (
-                    <button
+                    <SpotlightCard
+                        as="button"
                         key={section.id ?? section._id ?? section.name}
                         type="button"
                         onClick={() => setSelectedSection(section)}
-                        className="group relative overflow-hidden text-left rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-line)] hover:shadow-xl cursor-pointer"
+                        className="group text-left rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] transition-[border-color,box-shadow] duration-300 hover:border-[var(--accent-line)] hover:shadow-xl cursor-pointer"
                     >
                         <div className="relative flex items-start justify-between gap-3">
                             <span className="inline-flex items-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
                                 {section.course_code || 'COURSE'}
                             </span>
 
-                            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--card)] text-[var(--muted)] transition-all duration-300 group-hover:bg-[var(--accent)] group-hover:text-white">
+                            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--card)] text-[var(--muted)] transition-all duration-300 group-hover:bg-[var(--accent)] group-hover:text-white group-hover:rotate-12">
                                 <ArrowUpRight size={15} />
                             </span>
                         </div>
@@ -124,12 +132,12 @@ export default function AttendanceTab({ isActive = true, staffDetails }) {
                                 <div className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent)]">
                                     {(section.name || '?').trim().charAt(0).toUpperCase()}
                                 </div>
-                                <span className="text-xs text-[var(--muted)]">Tap to Start Attendance Session</span>
+                                <span className="text-xs text-[var(--muted)] group-hover:text-[var(--fg)] transition-colors">Tap to Start Attendance Session</span>
                             </div>
                         </div>
-                    </button>
+                    </SpotlightCard>
                 ))}
-            </div>
+            </motion.div>
         </div>
     );
 }

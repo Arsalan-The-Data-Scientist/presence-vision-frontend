@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Layers, RefreshCw } from "lucide-react";
 import api from "../../../../services/axios";
 import AttendanceLogTable from "./Components/AttendanceLogTable";
+import { SpotlightCard, dashStagger } from "../../components/DashboardEffects";
 
 export default function AttendanceLogTab({ isActive = true }) {
   const [sections, setSections] = useState([]);
@@ -99,7 +101,12 @@ export default function AttendanceLogTab({ isActive = true }) {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-start gap-6">
+      <motion.div
+        variants={dashStagger}
+        initial="hidden"
+        animate="show"
+        className="flex flex-wrap items-start gap-6"
+      >
         {sections.map((section, idx) => {
           const title = section.name || "Untitled Section";
           const initial = (
@@ -109,22 +116,23 @@ export default function AttendanceLogTab({ isActive = true }) {
           ).toUpperCase();
 
           return (
-            <button
+            <SpotlightCard
+              as="button"
               key={section.id ?? section._id ?? `${title}-${idx}`}
               type="button"
               onClick={() => setSelectedSection(section)}
-              className="group w-full max-w-[440px] rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-7 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-line)] hover:shadow-md"
+              className="group w-full max-w-[440px] rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-7 text-left shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-[var(--accent-line)] hover:shadow-md cursor-pointer"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent)]">
                   {section.course_code || "COURSE"}
                 </span>
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)] transition-colors group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)]">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)] transition-all duration-300 group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)] group-hover:rotate-12">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
 
-              <h3 className="mt-5 text-xl font-semibold tracking-tight text-[var(--fg)]">
+              <h3 className="mt-5 text-xl font-semibold tracking-tight text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors">
                 {title}
               </h3>
               <p className="mt-1 text-sm text-[var(--muted)]">
@@ -139,10 +147,10 @@ export default function AttendanceLogTab({ isActive = true }) {
                   Tap to view attendance log
                 </span>
               </div>
-            </button>
+            </SpotlightCard>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }

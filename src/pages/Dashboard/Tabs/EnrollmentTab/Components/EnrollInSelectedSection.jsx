@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../../../../services/axios.js';
 import { ArrowLeft, UserPlus, Users, AlertCircle, CheckCircle2, Loader2, Camera, ShieldCheck, Radio } from 'lucide-react';
 
@@ -457,10 +458,16 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
                 <p className="text-[11px] text-[var(--muted)] mt-1">Captured students will appear here instantly.</p>
               </div>
             ) : (
-              enrolledStudents.map((student) => (
-                <div
+              <AnimatePresence initial={false}>
+              {enrolledStudents.map((student) => (
+                <motion.div
+                  layout
                   key={student.uuid || student.id || student.registration_number}
-                  className="group relative flex items-center justify-between p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--accent-line)] transition-all"
+                  initial={{ opacity: 0, x: 16, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                  className="group relative flex items-center justify-between p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--accent-line)] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent)]">
@@ -475,8 +482,9 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
                   <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                     Enrolled
                   </span>
-                </div>
-              ))
+                </motion.div>
+              ))}
+              </AnimatePresence>
             )}
           </div>
 

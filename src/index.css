@@ -205,3 +205,33 @@ html.lenis, html.lenis body { height: auto; }
 .theme-transitioning *::after {
   transition: none !important;
 }
+
+/* Dashboard interactive spotlight & subtle ambient backdrop */
+.pv-spotlight {
+  --mx: 50%;
+  --my: 50%;
+  --spot-opacity: 0;
+}
+.pv-spotlight-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-opacity);
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    var(--accent-soft),
+    transparent 65%
+  );
+  z-index: 0;
+}
+.pv-dash-canvas {
+  background-image:
+    radial-gradient(640px circle at 12% 8%, var(--accent-soft), transparent 60%),
+    radial-gradient(520px circle at 88% 92%, var(--accent-soft), transparent 62%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-spotlight-layer {
+    display: none;
+  }
+}
