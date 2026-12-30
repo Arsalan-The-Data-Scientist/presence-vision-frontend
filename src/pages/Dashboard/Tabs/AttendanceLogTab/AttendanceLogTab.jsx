@@ -47,7 +47,7 @@ export default function AttendanceLogTab({ isActive = true }) {
 
   if (loading && sections.length === 0) {
     return (
-      <div className="flex h-64 w-full items-center justify-center rounded-[2rem] border border-[var(--line)] bg-white/80 text-sm text-[var(--muted)]">
+      <div className="flex h-64 w-full items-center justify-center rounded-[2rem] border border-[var(--line)] bg-[var(--surface-80)] text-sm text-[var(--muted)]">
         Loading sections…
       </div>
     );
@@ -56,11 +56,11 @@ export default function AttendanceLogTab({ isActive = true }) {
   if (error) {
     return (
       <div className="flex h-64 w-full flex-col items-center justify-center gap-3 rounded-[2rem] border border-rose-500/20 bg-rose-500/5 p-6 text-center">
-        <p className="text-sm font-medium text-rose-700">{error}</p>
+        <p className="text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p>
         <button
           type="button"
           onClick={() => loadSections()}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-semibold text-[var(--fg)] hover:border-[var(--accent-line)]"
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--fg)] hover:border-[var(--accent-line)]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Retry
@@ -71,7 +71,7 @@ export default function AttendanceLogTab({ isActive = true }) {
 
   if (sections.length === 0) {
     return (
-      <div className="flex h-64 w-full flex-col items-center justify-center rounded-[2rem] border border-[var(--line)] bg-white/80 p-6 text-center">
+      <div className="flex h-64 w-full flex-col items-center justify-center rounded-[2rem] border border-[var(--line)] bg-[var(--surface-80)] p-6 text-center">
         <Layers className="h-10 w-10 text-[var(--muted)]" />
         <p className="mt-3 text-base font-semibold text-[var(--fg)]">No sections yet</p>
         <p className="mt-1 text-xs text-[var(--muted)]">
@@ -92,7 +92,7 @@ export default function AttendanceLogTab({ isActive = true }) {
           type="button"
           onClick={() => loadSections()}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent-line)] hover:text-[var(--accent)] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent-line)] hover:text-[var(--accent)] disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -113,7 +113,7 @@ export default function AttendanceLogTab({ isActive = true }) {
               key={section.id ?? section._id ?? `${title}-${idx}`}
               type="button"
               onClick={() => setSelectedSection(section)}
-              className="group w-full max-w-[440px] rounded-[2rem] border border-[var(--line)] bg-white p-7 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-line)] hover:shadow-md"
+              className="group w-full max-w-[440px] rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-7 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-line)] hover:shadow-md"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent)]">

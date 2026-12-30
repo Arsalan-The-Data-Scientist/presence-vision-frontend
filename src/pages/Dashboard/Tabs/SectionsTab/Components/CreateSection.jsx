@@ -32,7 +32,7 @@ function CreateSection({ onClose }) {
   return (
     <div className="w-full h-full flex flex-col overflow-y-auto bg-[var(--bg)] text-[var(--fg)]">
       {/* ---------- Hero / Header ---------- */}
-      <div className="relative overflow-hidden border-b border-[var(--line)] bg-white/50 backdrop-blur-md">
+      <div className="relative overflow-hidden border-b border-[var(--line)] bg-[var(--surface-50)] backdrop-blur-md">
         <div className="relative px-8 pt-7 pb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[var(--muted)]">
@@ -45,7 +45,7 @@ function CreateSection({ onClose }) {
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="group inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm text-[var(--fg)] transition-transform hover:scale-[1.04] disabled:opacity-40 shadow-sm"
+              className="group inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--fg)] transition-transform hover:scale-[1.04] disabled:opacity-40 shadow-sm"
             >
               <X size={15} className="transition-transform group-hover:rotate-90" />
               <span>Close</span>
@@ -103,7 +103,7 @@ function CreateSection({ onClose }) {
         </div>
 
         {error && (
-          <div className="flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700">
+          <div className="flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
             <span>{error}</span>
           </div>
         )}
@@ -156,7 +156,7 @@ function Field({ label, name, id, placeholder, disabled, className = '' }) {
         required
         disabled={disabled}
         autoComplete="off"
-        className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5 text-sm text-[var(--fg)] placeholder-[var(--muted)] outline-none transition-all focus:border-[var(--accent)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-60"
+        className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5 text-sm text-[var(--fg)] placeholder-[var(--muted)] outline-none transition-all focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-60"
       />
     </div>
   );

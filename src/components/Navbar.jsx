@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ScanFace } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { THEME } from '../pages/theme';
+import { ThemeToggle } from './ThemeToggle';
 
 const LINKS = [
   { to: '/about', label: 'About' },
@@ -58,6 +59,7 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-3 md:flex">
           {!user && !loading && <Link to="/login" className="px-3 text-sm text-[var(--muted)] transition-colors hover:text-[var(--fg)]">Log in</Link>}
+          <ThemeToggle />
           <Link to={cta.to} className="rounded-full bg-[var(--btn-bg)] px-5 py-2.5 text-sm font-medium text-[var(--btn-fg)] transition-transform hover:scale-[1.04]">
             {cta.label}
           </Link>
@@ -70,8 +72,12 @@ export default function Navbar() {
         {open && (
           <div style={{ background: 'var(--bg-95)' }} className="absolute left-0 right-0 top-full mt-2 flex flex-col gap-1 rounded-3xl border border-[var(--line)] p-4 backdrop-blur-xl md:hidden">
             {LINKS.map((l) => (
-              <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base text-[var(--fg)] hover:bg-black/5">{l.label}</Link>
+              <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base text-[var(--fg)] hover:bg-[var(--card)]">{l.label}</Link>
             ))}
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-[var(--line)] px-4 pt-3 pb-1">
+              <span className="text-sm text-[var(--muted)]">Theme</span>
+              <ThemeToggle />
+            </div>
             <Link to={cta.to} onClick={() => setOpen(false)} className="mt-2 rounded-full bg-[var(--btn-bg)] py-3 text-center text-sm font-medium text-[var(--btn-fg)]">{cta.label}</Link>
           </div>
         )}

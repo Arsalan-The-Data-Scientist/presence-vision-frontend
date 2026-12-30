@@ -14,7 +14,7 @@ import { useSlide } from './parallax';
 /* ───────── helpers ───────── */
 const wrap = 'mx-auto w-full max-w-[1400px] px-5 sm:px-8';
 const h2 = 'text-[clamp(2rem,4.6vw,4.2rem)] font-semibold leading-[1.05] tracking-[-0.035em]';
-const tag = 'rounded-full border border-[var(--line)] bg-white/60 px-3 py-1 text-xs text-[var(--muted)]';
+const tag = 'rounded-full border border-[var(--line)] bg-[var(--surface-70)] px-3 py-1 text-xs text-[var(--muted)]';
 const iconBadge = 'grid place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]';
 
 function Eyebrow({ icon: I, children }) {
@@ -31,7 +31,7 @@ function Btn({ to, children, ghost }) {
     <Link
       to={to}
       className={`inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium transition-transform hover:scale-[1.04] ${
-        ghost ? 'border border-[var(--line)] bg-white/60 text-[var(--fg)] hover:bg-white' : 'bg-[var(--btn-bg)] text-[var(--btn-fg)]'
+        ghost ? 'border border-[var(--line)] bg-[var(--surface-70)] text-[var(--fg)] hover:bg-[var(--surface)]' : 'bg-[var(--btn-bg)] text-[var(--btn-fg)]'
       }`}
     >
       {children}
@@ -134,12 +134,12 @@ function AudienceCard({ u, i }) {
       <div
         ref={ref}
         className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-[var(--line)] sm:aspect-[4/3]"
-        style={{ background: `radial-gradient(70% 70% at ${25 + i * 18}% 20%, #ffffff, var(--card) 75%)` }}
+        style={{ background: `radial-gradient(70% 70% at ${25 + i * 18}% 20%, var(--surface), var(--card) 75%)` }}
       >
         <motion.div aria-hidden style={{ y: bigY, rotate: bigR }} className="absolute -right-10 top-1/2 -translate-y-1/2 text-[var(--accent)] opacity-[0.09]">
           <I className="h-[340px] w-[340px]" strokeWidth={1} />
         </motion.div>
-        <span className={`${iconBadge} absolute left-6 top-6 h-16 w-16 border border-[var(--accent-line)] bg-white shadow-lg transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110`}>
+        <span className={`${iconBadge} absolute left-6 top-6 h-16 w-16 border border-[var(--accent-line)] bg-[var(--surface)] shadow-lg transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110`}>
           <I size={30} />
         </span>
         <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-[var(--fg)] text-[var(--bg)] opacity-0 transition-opacity group-hover:opacity-100"><ArrowUpRight size={18} /></span>
@@ -202,7 +202,7 @@ function EnrollVisual() {
   const bars = [30, 62, 45, 80, 55, 92, 40, 70, 58, 85, 48, 76, 36, 66, 90, 52, 74, 44, 82, 60];
   return (
     <Pane>
-      <div className="w-[min(88%,390px)] rounded-3xl border border-[var(--line)] bg-white p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.35)]">
+      <div className="w-[min(88%,390px)] rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.35)]">
         <div className="flex items-center gap-4">
           <span className={`${iconBadge} h-16 w-16`}><UserPlus size={28} /></span>
           <div className="flex-1 space-y-2.5">
@@ -231,7 +231,7 @@ function ScanVisual() {
   return (
     <Pane>
       <div className="relative">
-        <div className="relative h-[min(34vh,300px)] w-[min(34vh,300px)] rounded-[28px] border-2 border-[var(--accent-line)] bg-white shadow-[0_30px_80px_-30px_rgba(61,90,254,0.5)] md:h-[min(40vh,360px)] md:w-[min(40vh,360px)]">
+        <div className="relative h-[min(34vh,300px)] w-[min(34vh,300px)] rounded-[28px] border-2 border-[var(--accent-line)] bg-[var(--surface)] shadow-[0_30px_80px_-30px_rgba(61,90,254,0.5)] md:h-[min(40vh,360px)] md:w-[min(40vh,360px)]">
           <i className="absolute left-3 top-3 h-4 w-4 rounded-tl-lg border-l-2 border-t-2 border-[var(--accent)]" />
           <i className="absolute right-3 top-3 h-4 w-4 rounded-tr-lg border-r-2 border-t-2 border-[var(--accent)]" />
           <i className="absolute bottom-3 left-3 h-4 w-4 rounded-bl-lg border-b-2 border-l-2 border-[var(--accent)]" />
@@ -242,8 +242,8 @@ function ScanVisual() {
         <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--fg)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-xl">
           <CheckCircle2 size={13} className="mr-1.5 inline -mt-0.5 text-emerald-400" />Aisha Khan · Class 10-A
         </span>
-        <span className="absolute -left-6 top-6 hidden items-center gap-2 rounded-2xl border border-[var(--line)] bg-white px-3 py-2 text-xs shadow-lg sm:flex"><ShieldCheck size={16} className="text-emerald-600" />Liveness: real</span>
-        <span className="absolute -right-6 top-24 hidden items-center gap-2 rounded-2xl border border-[var(--line)] bg-white px-3 py-2 text-xs shadow-lg sm:flex"><Zap size={16} className="text-[var(--accent)]" />0.12s</span>
+        <span className="absolute -left-6 top-6 hidden items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs shadow-lg sm:flex"><ShieldCheck size={16} className="text-emerald-600" />Liveness: real</span>
+        <span className="absolute -right-6 top-24 hidden items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs shadow-lg sm:flex"><Zap size={16} className="text-[var(--accent)]" />0.12s</span>
       </div>
     </Pane>
   );
@@ -257,7 +257,7 @@ function DashVisual() {
   ];
   return (
     <Pane>
-      <div className="w-[min(90%,430px)] rounded-3xl border border-[var(--line)] bg-white p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.35)]">
+      <div className="w-[min(90%,430px)] rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.35)]">
         <div className="mb-4 flex items-center justify-between">
           <span className="flex items-center gap-2 text-sm font-semibold"><CalendarCheck size={16} className="text-[var(--accent)]" />Today · Class 10-A</span>
           <span className="text-xs text-[var(--muted)]">08:30 AM</span>
@@ -290,7 +290,7 @@ const VISUALS = [EnrollVisual, ScanVisual, DashVisual];
 function SegBar({ p, k }) {
   const scaleX = useTransform(p, [k / 3, (k + 1) / 3], [0, 1]);
   return (
-    <span className="h-1 flex-1 overflow-hidden bg-black/10">
+    <span className="h-1 flex-1 overflow-hidden bg-[var(--line)]">
       <motion.span style={{ scaleX, transformOrigin: 'left' }} className="block h-full w-full rounded-full bg-[var(--accent)]" />
     </span>
   );
@@ -308,19 +308,19 @@ function StepsStory() {
   return (
     <section ref={ref} className="relative h-[320vh] border-t border-[var(--line)]">
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        <motion.div aria-hidden style={{ y: numY }} className="pointer-events-none absolute -left-4 top-1/2 -translate-y-1/2 select-none text-[clamp(14rem,34vw,30rem)] font-semibold leading-none tracking-[-0.08em] text-black/[0.04]">
+        <motion.div aria-hidden style={{ y: numY }} className="pointer-events-none absolute -left-4 top-1/2 -translate-y-1/2 select-none text-[clamp(14rem,34vw,30rem)] font-semibold leading-none tracking-[-0.08em] text-[var(--fg)]/[0.04]">
           0{i + 1}
         </motion.div>
 
         <div className={`${wrap} relative grid items-center gap-8 pt-16 md:grid-cols-[1fr_1.05fr] md:gap-16 md:pt-0`}>
           {/* visual */}
           <div className="relative order-1 md:order-2">
-            <div className="relative h-[42vh] overflow-hidden rounded-[2rem] border border-[var(--line)] bg-gradient-to-br from-white to-[var(--card)] md:h-[68vh]">
+            <div className="relative h-[42vh] overflow-hidden rounded-[2rem] border border-[var(--line)] bg-gradient-to-br from-[var(--surface)] to-[var(--card)] md:h-[68vh]">
               <motion.div aria-hidden style={{ x: glowX }} className="absolute -top-20 left-1/2 h-72 w-72 rounded-full opacity-70 blur-3xl" >
                 <div className="h-full w-full rounded-full" style={{ background: 'radial-gradient(circle, rgba(61,90,254,.28), transparent 70%)' }} />
               </motion.div>
-              <div aria-hidden className="absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(rgba(0,0,0,.13) 1px, transparent 1.3px)', backgroundSize: '22px 22px' }} />
-              <span className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/90 px-3.5 py-1.5 text-xs font-medium">
+              <div aria-hidden className="absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(var(--dot) 1px, transparent 1.3px)', backgroundSize: '22px 22px' }} />
+              <span className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-90)] px-3.5 py-1.5 text-xs font-medium">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent)]" />Step {i + 1} of 3
               </span>
               <AnimatePresence mode="wait"><Visual key={i} /></AnimatePresence>
@@ -341,7 +341,7 @@ function StepsStory() {
                 const done = k < i;
                 return (
                   <li key={s.t} className={`relative transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-35 max-md:hidden'}`}>
-                    <span className={`absolute -left-14 top-0 grid h-10 w-10 place-items-center rounded-full border transition-all duration-500 ${on || done ? 'border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_10px_24px_-8px_rgba(61,90,254,0.7)]' : 'border-[var(--line)] bg-white text-[var(--muted)]'} ${on ? 'scale-110' : ''}`}>
+                    <span className={`absolute -left-14 top-0 grid h-10 w-10 place-items-center rounded-full border transition-all duration-500 ${on || done ? 'border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_10px_24px_-8px_rgba(61,90,254,0.7)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]'} ${on ? 'scale-110' : ''}`}>
                       {done ? <Check size={17} /> : <I size={17} />}
                     </span>
                     <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{s.t}</h3>
@@ -422,7 +422,7 @@ function Pricing() {
             const I = p.icon;
             return (
               <Drift key={p.n} from={PLAN_SPEED[i][0]} to={PLAN_SPEED[i][1]} className="h-full">
-                <div className={`flex h-full flex-col rounded-[2rem] border p-8 transition-transform duration-300 hover:-translate-y-1.5 ${p.featured ? 'border-transparent bg-[var(--fg)] text-[var(--bg)] shadow-[0_40px_80px_-30px_rgba(61,90,254,0.55)]' : 'border-[var(--line)] bg-white/70'}`}>
+                <div className={`flex h-full flex-col rounded-[2rem] border p-8 transition-transform duration-300 hover:-translate-y-1.5 ${p.featured ? 'border-transparent bg-[var(--fg)] text-[var(--bg)] shadow-[0_40px_80px_-30px_rgba(61,90,254,0.55)]' : 'border-[var(--line)] bg-[var(--surface-70)]'}`}>
                   <span className={`grid h-12 w-12 place-items-center rounded-2xl ${p.featured ? 'bg-[var(--accent)] text-white' : 'bg-[var(--accent-soft)] text-[var(--accent)]'}`}><I size={22} /></span>
                   <h3 className="mt-5 text-xl font-semibold">{p.n}</h3>
                   <p className={`mt-2 text-sm leading-relaxed ${p.featured ? 'text-[var(--bg-60)]' : 'text-[var(--muted)]'}`}>{p.d}</p>
@@ -471,7 +471,7 @@ function Voices() {
         <div className="grid gap-5 md:grid-cols-3">
           {VOICES.map((v, i) => (
             <Drift key={v.n} from={[0, 80, 30][i]} to={[-40, -40, -80][i]} className="h-full">
-              <figure className="flex h-full flex-col justify-between rounded-[2rem] border border-[var(--line)] bg-white/70 p-8 transition-transform duration-300 hover:-translate-y-1.5">
+              <figure className="flex h-full flex-col justify-between rounded-[2rem] border border-[var(--line)] bg-[var(--surface-70)] p-8 transition-transform duration-300 hover:-translate-y-1.5">
                 <blockquote className="text-lg font-medium leading-relaxed tracking-tight">“{v.q}”</blockquote>
                 <figcaption className="mt-10 flex items-center gap-3">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent)] text-sm font-semibold text-white">{v.n.split(' ').map((w) => w[0]).join('')}</span>

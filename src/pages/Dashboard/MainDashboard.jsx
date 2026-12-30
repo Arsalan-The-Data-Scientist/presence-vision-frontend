@@ -7,6 +7,7 @@ import AttendanceTab from './Tabs/AttendanceTab/AttendanceTab';
 import AttendanceLogTab from './Tabs/AttendanceLogTab/AttendanceLogTab';
 import api from '../../services/axios';
 import { THEME } from '../../pages/theme';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 /* ── Nav config ─────────────────────────────────────────────── */
 const NAV = [
@@ -109,7 +110,7 @@ function MainDashboard() {
       <aside className="
         w-16 sm:w-20 lg:w-64
         shrink-0 h-full
-        border-r border-[var(--line)] bg-white/70 backdrop-blur-xl
+        border-r border-[var(--line)] bg-[var(--surface-70)] backdrop-blur-xl
         flex flex-col p-3 sm:p-4 lg:p-6
         transition-[width] duration-300
       ">
@@ -134,7 +135,7 @@ function MainDashboard() {
                   px-3 lg:px-4 py-3 text-sm font-medium transition-all duration-300 border ${
                     active
                       ? 'border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm'
-                      : 'border-transparent text-[var(--muted)] hover:text-[var(--fg)] hover:bg-black/[0.03]'
+                      : 'border-transparent text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--card)]'
                   }`}
               >
                 <Icon
@@ -155,13 +156,14 @@ function MainDashboard() {
       {/* ── Main Column ── */}
       <div className="flex-1 h-full flex flex-col min-w-0 bg-[var(--bg)]">
 
-        <header className="h-20 shrink-0 border-b border-[var(--line)] flex items-center justify-between px-8 bg-white/50 backdrop-blur-md">
+        <header className="h-20 shrink-0 border-b border-[var(--line)] flex items-center justify-between px-8 bg-[var(--surface-50)] backdrop-blur-md">
           <div>
             <h1 className="text-xl font-semibold tracking-tight capitalize text-[var(--fg)]">{activeNav.label}</h1>
             <p className="text-xs text-[var(--muted)] mt-0.5">{activeNav.blurb}</p>
           </div>
 
           <div className="flex items-center gap-4">
+            <ThemeToggle />
             <span className="hidden sm:block text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
               Fall 2026
             </span>

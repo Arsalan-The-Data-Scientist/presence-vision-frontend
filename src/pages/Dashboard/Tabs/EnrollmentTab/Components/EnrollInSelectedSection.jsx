@@ -250,11 +250,11 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
       <canvas ref={canvasRef} className="hidden" />
 
       {/* Top Header Bar */}
-      <div className="w-full h-[10%] min-h-[64px] flex items-center justify-between px-6 border-b border-[var(--line)] bg-white/50 backdrop-blur-md shrink-0">
+      <div className="w-full h-[10%] min-h-[64px] flex items-center justify-between px-6 border-b border-[var(--line)] bg-[var(--surface-50)] backdrop-blur-md shrink-0">
         <div className="flex items-center gap-4">
           <button
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--line)] bg-white text-sm font-medium text-[var(--fg)] hover:border-[var(--accent-line)] transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--line)] bg-[var(--surface)] text-sm font-medium text-[var(--fg)] hover:border-[var(--accent-line)] transition-all shadow-sm cursor-pointer"
           >
             <ArrowLeft size={16} />
             <span>Back to Sections</span>
@@ -273,13 +273,13 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 text-xs font-medium">
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             {sessionActive ? 'Session Active' : 'Initializing Session...'}
           </div>
           <button
             onClick={handleEndSession}
-            className="px-4 py-2 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700 text-xs font-medium hover:bg-rose-500/20 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-medium hover:bg-rose-500/20 transition-all cursor-pointer"
           >
             Finish & Close Session
           </button>
@@ -355,7 +355,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
           </div>
 
           {/* Compact Form & Professional Toggle Switch */}
-          <div className="rounded-xl border border-[var(--line)] bg-white p-3 shrink-0 flex flex-col gap-2.5 shadow-sm">
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 shrink-0 flex flex-col gap-2.5 shadow-sm">
             
             {/* Professional Toggle Switch */}
             <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]">
@@ -367,7 +367,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
                 type="button"
                 onClick={() => setAlreadyRegistered(!alreadyRegistered)}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  alreadyRegistered ? 'bg-[var(--accent)]' : 'bg-slate-300'
+                  alreadyRegistered ? 'bg-[var(--accent)]' : 'bg-[var(--line)]'
                 }`}
               >
                 <span
@@ -387,7 +387,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
                   placeholder={alreadyRegistered ? "Bypassed (Facial Recognition)" : "Student Name *"}
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg)] placeholder-[var(--muted)] outline-none transition focus:border-[var(--accent)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-50 disabled:bg-slate-100"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg)] placeholder-[var(--muted)] outline-none transition focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-50 disabled:bg-[var(--card)]"
                 />
               </div>
 
@@ -399,7 +399,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
                   placeholder={alreadyRegistered ? "Bypassed (Facial Recognition)" : "Registration No. *"}
                   value={registrationNumber}
                   onChange={(e) => setRegistrationNumber(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg)] placeholder-[var(--muted)] outline-none transition focus:border-[var(--accent)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-50 disabled:bg-slate-100"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg)] placeholder-[var(--muted)] outline-none transition focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-50 disabled:bg-[var(--card)]"
                 />
               </div>
 
@@ -410,7 +410,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
                   placeholder={alreadyRegistered ? "Bypassed" : "Department"}
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg)] placeholder-[var(--muted)] outline-none transition focus:border-[var(--accent)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-50 disabled:bg-slate-100"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg)] placeholder-[var(--muted)] outline-none transition focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-50 disabled:bg-[var(--card)]"
                 />
               </div>
 
@@ -421,7 +421,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
               >
                 {enrolling ? (
                   <>
-                    <Loader2 className="animate-spin h-3.5 w-3.5 text-white" />
+                    <Loader2 className="animate-spin h-3.5 w-3.5" />
                     <span>Queueing...</span>
                   </>
                 ) : (
@@ -437,7 +437,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
         </div>
 
         {/* RIGHT SIDE: 30% - Enrolled Roster */}
-        <div className="lg:col-span-3 h-full flex flex-col rounded-[2.5rem] border border-[var(--line)] bg-white p-5 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] overflow-hidden">
+        <div className="lg:col-span-3 h-full flex flex-col rounded-[2.5rem] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] overflow-hidden">
           
           <div className="flex items-center justify-between pb-3.5 border-b border-[var(--line)]">
             <h3 className="text-sm font-semibold text-[var(--fg)] flex items-center gap-2">
@@ -472,7 +472,7 @@ function EnrollInSelectedSection({ section, onClose, onSuccess }) {
                       <p className="text-[10px] text-[var(--muted)] truncate">{student.department || 'General'}</p>
                     </div>
                   </div>
-                  <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
+                  <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                     Enrolled
                   </span>
                 </div>

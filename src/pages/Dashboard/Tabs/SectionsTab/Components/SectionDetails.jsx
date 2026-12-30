@@ -69,7 +69,7 @@ function SectionDetails({ section, onClose, onSuccess }) {
   return (
     <div className="w-full h-full flex flex-col overflow-y-auto bg-[var(--bg)] text-[var(--fg)]">
       {/* ---------- Hero / Header ---------- */}
-      <div className="relative overflow-hidden border-b border-[var(--line)] bg-white/50 backdrop-blur-md">
+      <div className="relative overflow-hidden border-b border-[var(--line)] bg-[var(--surface-50)] backdrop-blur-md">
         <div className="relative px-8 pt-7 pb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[var(--muted)]">
@@ -82,7 +82,7 @@ function SectionDetails({ section, onClose, onSuccess }) {
               type="button"
               onClick={onClose}
               disabled={isBusy}
-              className="group inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm text-[var(--fg)] transition-transform hover:scale-[1.04] disabled:cursor-not-allowed disabled:opacity-40 shadow-sm"
+              className="group inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--fg)] transition-transform hover:scale-[1.04] disabled:cursor-not-allowed disabled:opacity-40 shadow-sm"
             >
               <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-0.5" />
               <span>Back</span>
@@ -108,7 +108,7 @@ function SectionDetails({ section, onClose, onSuccess }) {
                   </span>
                 )}
                 {isDirty && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-0.5 text-xs font-medium text-amber-700">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                     Unsaved changes
                   </span>
@@ -174,7 +174,7 @@ function SectionDetails({ section, onClose, onSuccess }) {
           </div>
 
           {enrolledStudents.length === 0 ? (
-            <div className="rounded-[2rem] border border-[var(--line)] bg-white p-8 text-center text-[var(--muted)] shadow-sm">
+            <div className="rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-8 text-center text-[var(--muted)] shadow-sm">
               <Users size={32} className="mx-auto mb-2 opacity-30 text-[var(--accent)]" />
               <p className="text-sm font-medium">No students enrolled in this section yet.</p>
               <p className="text-xs text-[var(--muted)] mt-1">Enroll students using the Enrollment tab.</p>
@@ -184,7 +184,7 @@ function SectionDetails({ section, onClose, onSuccess }) {
               {enrolledStudents.map((student) => (
                 <div
                   key={student.id || student.registration_number}
-                  className="group relative flex items-center justify-between p-4 rounded-2xl border border-[var(--line)] bg-white shadow-sm hover:border-[var(--accent-line)] transition-all"
+                  className="group relative flex items-center justify-between p-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm hover:border-[var(--accent-line)] transition-all"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent)]">
@@ -196,7 +196,7 @@ function SectionDetails({ section, onClose, onSuccess }) {
                       <p className="text-[11px] text-[var(--muted)] truncate">{student.department || 'General'}</p>
                     </div>
                   </div>
-                  <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
+                  <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                     <UserCheck size={12} />
                     Enrolled
                   </span>
@@ -207,8 +207,8 @@ function SectionDetails({ section, onClose, onSuccess }) {
         </div>
 
         {error && (
-          <div className="flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700">
-            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-rose-600" />
+          <div className="flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-rose-600 dark:text-rose-400" />
             <span>{error}</span>
           </div>
         )}
@@ -242,7 +242,7 @@ function SectionDetails({ section, onClose, onSuccess }) {
             >
               {saving ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   <span>Saving…</span>
                 </>
               ) : (
@@ -315,7 +315,7 @@ function DeleteConfirmModal({ sectionName, deleting, onCancel, onConfirm }) {
         if (e.target === e.currentTarget && !deleting) onCancel();
       }}
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-[var(--line)] bg-white p-8 shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-[var(--line)] bg-[var(--surface)] p-8 shadow-2xl">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-600">
             <AlertTriangle size={24} />
@@ -393,7 +393,7 @@ function Field({ label, name, value, onChange, disabled, placeholder, className 
         onChange={onChange}
         disabled={disabled}
         placeholder={placeholder}
-        className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5 text-sm text-[var(--fg)] placeholder-[var(--muted)] outline-none transition-all focus:border-[var(--accent)] focus:bg-white focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-60"
+        className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5 text-sm text-[var(--fg)] placeholder-[var(--muted)] outline-none transition-all focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-60"
       />
     </div>
   );
