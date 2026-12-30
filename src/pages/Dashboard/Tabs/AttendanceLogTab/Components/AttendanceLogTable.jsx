@@ -273,11 +273,11 @@ export default function AttendanceLogTable({ section, onBack }) {
 
                           <AnimatePresence initial={false}>
                           {isOpen && (
-<<<<<<< HEAD
+
                             <tr className="bg-[var(--bg)]/60">
                               <td colSpan={5} className="px-4 py-4">
                                 {sessions.length === 0 ? (
-=======
+
                             <motion.tr
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
@@ -294,7 +294,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                                   className="overflow-hidden px-4 py-4"
                                 >
                                 {sessionLogs.length === 0 ? (
->>>>>>> cf31e53562e8582329a374c71348b23bf0691d8a
+
                                   <p className="text-xs text-[var(--muted)]">
                                     No sessions recorded yet.
                                   </p>
@@ -308,19 +308,17 @@ export default function AttendanceLogTable({ section, onBack }) {
                                       const present = Boolean(record?.present);
 
                                       return (
-<<<<<<< HEAD
+
                                         <div
                                           key={session.id}
                                           className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white px-4 py-2.5 text-xs"
-=======
+
                                         <motion.div
                                           key={entry.session_id ?? `${student.id}-${idx}`}
                                           initial={{ opacity: 0, y: 8 }}
                                           animate={{ opacity: 1, y: 0 }}
                                           transition={{ delay: Math.min(idx * 0.03, 0.24), duration: 0.25 }}
-                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs transition-colors hover:border-[var(--accent-line)]"
->>>>>>> cf31e53562e8582329a374c71348b23bf0691d8a
-                                        >
+                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs transition-colors hover:border-[var(--accent-line)]">
                                           <div className="min-w-0">
                                             <p className="font-semibold text-[var(--fg)]">
                                               Week {session.week}

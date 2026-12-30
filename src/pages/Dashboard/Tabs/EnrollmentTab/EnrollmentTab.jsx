@@ -99,7 +99,7 @@ export default function EnrollmentTab({ isActive = true, staffDetails }) {
                 className="w-full flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5 pt-6 overflow-y-auto pr-1 items-start content-start"
             >
                 {sections.map((section) => (
-<<<<<<< HEAD
+
                     <HoldSectionCard
                         key={section.id ?? section._id ?? section.name}
                         section={section}
@@ -107,7 +107,7 @@ export default function EnrollmentTab({ isActive = true, staffDetails }) {
                         actionLabel="Hold to Enroll Students"
                         onOpen={setSelectedSection}
                     />
-=======
+
                     <SpotlightCard
                         as="button"
                         key={section.id ?? section._id ?? section.name}
@@ -144,7 +144,7 @@ export default function EnrollmentTab({ isActive = true, staffDetails }) {
                             </div>
                         </div>
                     </SpotlightCard>
->>>>>>> cf31e53562e8582329a374c71348b23bf0691d8a
+
                 ))}
             </motion.div>
         </div>
