@@ -7,6 +7,7 @@ import AttendanceTab from './Tabs/AttendanceTab/AttendanceTab';
 import AttendanceLogTab from './Tabs/AttendanceLogTab/AttendanceLogTab';
 import api from '../../services/axios';
 import { THEME } from '../../pages/theme';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 /* ── Nav config ─────────────────────────────────────────────── */
 const NAV = [
@@ -162,6 +163,7 @@ function MainDashboard() {
           </div>
 
           <div className="flex items-center gap-4">
+            <ThemeToggle />
             <span className="hidden sm:block text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
               Fall 2026
             </span>
