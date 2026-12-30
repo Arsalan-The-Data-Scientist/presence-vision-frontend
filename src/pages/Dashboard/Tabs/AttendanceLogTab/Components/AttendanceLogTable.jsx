@@ -64,7 +64,7 @@ export default function AttendanceLogTable({ section, onBack }) {
   const meta = log?.section ?? section ?? {};
   const students = Array.isArray(log?.students) ? log.students : [];
   const sessions = Array.isArray(log?.sessions) ? log.sessions : [];
-  const totalSessions = log?.total_days ?? log?.total_sessions ?? sessions.length;
+  const totalSessions = log?.total_sessions ?? sessions.length;
   const createdLabel = formatDate(meta.created_at ?? meta.created_on);
 
   const avgPercentage = useMemo(() => {
@@ -128,7 +128,7 @@ export default function AttendanceLogTable({ section, onBack }) {
               </div>
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-right">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                  Lecture Days
+                  Sessions
                 </p>
                 <p className="text-sm font-semibold text-[var(--fg)]">{totalSessions}</p>
               </div>
@@ -210,12 +210,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                   </thead>
                   <tbody className="divide-y divide-[var(--line)] bg-white">
                     {filteredStudents.map((student) => {
-                      const sessionLogs =
-                        Array.isArray(student.session_logs) && student.session_logs.length > 0
-                          ? student.session_logs
-                          : Array.isArray(student.records)
-                            ? student.records
-                            : [];
+                      const records = Array.isArray(student.records) ? student.records : [];
                       const isOpen = openId === student.id;
 
                       return (
@@ -253,11 +248,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                                     : "border-[var(--line)] bg-white text-[var(--fg)] hover:border-[var(--accent-line)]"
                                 }`}
                               >
-                                <span>
-                                  {isOpen
-                                    ? "Hide log"
-                                    : `Session log (${sessionLogs.length})`}
-                                </span>
+                                <span>{isOpen ? "Hide log" : "Session log"}</span>
                                 <ChevronDown
                                   className={`h-3.5 w-3.5 transition-transform ${
                                     isOpen ? "rotate-180" : ""
@@ -270,38 +261,32 @@ export default function AttendanceLogTable({ section, onBack }) {
                           {isOpen && (
                             <tr className="bg-[var(--bg)]/60">
                               <td colSpan={5} className="px-4 py-4">
-                                {sessionLogs.length === 0 ? (
+                                {sessions.length === 0 ? (
                                   <p className="text-xs text-[var(--muted)]">
                                     No sessions recorded yet.
                                   </p>
                                 ) : (
                                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                    {sessionLogs.map((entry, idx) => {
-                                      const fallbackSession = sessions.find(
-                                        (s) => s.id === entry.session_id
+                                    {sessions.map((session) => {
+                                      const record = records.find(
+                                        (r) => r.session_id === session.id
                                       );
-                                      const startedAt =
-                                        entry.session_started_at ??
-                                        entry.created_at ??
-                                        fallbackSession?.created_at;
-                                      const weekNum =
-                                        entry.week ?? fallbackSession?.week ?? 1;
-                                      const joinedTime = formatTime(entry.joined_at);
-                                      const present = Boolean(entry.present);
+                                      const joinedTime = formatTime(record?.joined_at);
+                                      const present = Boolean(record?.present);
 
                                       return (
                                         <div
-                                          key={entry.session_id ?? `${student.id}-${idx}`}
+                                          key={session.id}
                                           className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white px-4 py-2.5 text-xs"
                                         >
                                           <div className="min-w-0">
                                             <p className="font-semibold text-[var(--fg)]">
-                                              Week {weekNum}
+                                              Week {session.week}
                                             </p>
                                             <p className="truncate text-[var(--muted)]">
-                                              {formatDate(startedAt) ?? "—"}
-                                              {formatTime(startedAt)
-                                                ? ` · ${formatTime(startedAt)}`
+                                              {formatDate(session.created_at) ?? "—"}
+                                              {formatTime(session.created_at)
+                                                ? ` · ${formatTime(session.created_at)}`
                                                 : ""}
                                             </p>
                                           </div>
