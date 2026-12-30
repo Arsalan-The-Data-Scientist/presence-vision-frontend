@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, CheckCircle2, ChevronDown, Search, XCircle } from "lucide-react";
 import api from "../../../../../services/axios";
 
 const COLORS = {
   green: "bg-emerald-50 text-emerald-700 border-emerald-200",
   yellow: "bg-amber-50 text-amber-700 border-amber-200",
-  red: "bg-red-50 text-red-700 border-red-200",
+  red: "bg-rose-50 text-rose-700 border-rose-200",
 };
 
 const formatDate = (value) => {
@@ -32,6 +33,8 @@ export default function AttendanceLogTable({ section, onBack }) {
   const [log, setLog] = useState(null);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState(null);
+  const [query, setQuery] = useState("");
+  const [levelFilter, setLevelFilter] = useState("all");
 
   useEffect(() => {
     if (!section?.id) {
@@ -61,134 +64,292 @@ export default function AttendanceLogTable({ section, onBack }) {
   const meta = log?.section ?? section ?? {};
   const students = Array.isArray(log?.students) ? log.students : [];
   const sessions = Array.isArray(log?.sessions) ? log.sessions : [];
-  const totalSessions = log?.total_sessions ?? sessions.length;
+  const totalSessions = log?.total_days ?? log?.total_sessions ?? sessions.length;
   const createdLabel = formatDate(meta.created_at ?? meta.created_on);
 
+  const avgPercentage = useMemo(() => {
+    const valid = students
+      .map((s) => s.percentage)
+      .filter((p) => typeof p === "number" && !Number.isNaN(p));
+    if (valid.length === 0) return null;
+    const sum = valid.reduce((acc, v) => acc + v, 0);
+    return (sum / valid.length).toFixed(1);
+  }, [students]);
+
+  const filteredStudents = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return students.filter((student) => {
+      const matchesLevel = levelFilter === "all" || student.level === levelFilter;
+      if (!matchesLevel) return false;
+      if (!q) return true;
+      return (
+        String(student.name || "").toLowerCase().includes(q) ||
+        String(student.registration_number || "").toLowerCase().includes(q)
+      );
+    });
+  }, [students, query, levelFilter]);
+
   return (
-    <div className="rounded-3xl border border-gray-200 bg-white p-6 text-gray-900 shadow-sm">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-4 text-sm font-semibold text-sky-600"
-      >
-        ← Back to sections
-      </button>
+    <div className="space-y-6">
+      <div className="rounded-[2rem] border border-[var(--line)] bg-white p-6 text-[var(--fg)] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-5">
+          <div>
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] transition-opacity hover:opacity-80"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to sections
+            </button>
 
-      <h2 className="text-2xl font-semibold">
-        {meta.course_name || meta.name || "Section"}
-      </h2>
-      <p className="mb-5 text-sm text-gray-500">
-        {meta.course_code || "COURSE"}
-        {meta.name ? ` · ${meta.name}` : ""}
-        {createdLabel ? ` · Created ${createdLabel}` : ""}
-        {log && ` · ${students.length} students · ${totalSessions} sessions held`}
-      </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+              <span className="rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                {meta.course_code || "COURSE"}
+              </span>
+              <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)]">
+                {meta.course_name || meta.name || "Section"}
+              </h2>
+            </div>
 
-      {error && <p className="text-red-600">{error}</p>}
-      {!error && !log && <p className="text-gray-500">Loading…</p>}
-
-      {log && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-gray-500">
-              <tr className="border-b">
-                <th className="p-3">Roll No</th>
-                <th className="p-3">Student</th>
-                <th className="p-3">Attended</th>
-                <th className="p-3">Attendance</th>
-                <th className="p-3">
-                  <span className="sr-only">Session log</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((student) => {
-                const records = Array.isArray(student.records) ? student.records : [];
-                return (
-                  <Fragment key={student.id}>
-                    <tr className="border-b">
-                      <td className="p-3 font-mono">{student.registration_number}</td>
-                      <td className="p-3 font-medium">{student.name}</td>
-                      <td className="p-3">
-                        {student.attended} / {totalSessions}
-                      </td>
-                      <td className="p-3">
-                        <span
-                          className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                            COLORS[student.level] ?? "text-gray-500"
-                          }`}
-                        >
-                          {student.percentage === null
-                            ? "No classes"
-                            : `${student.percentage}%`}
-                        </span>
-                      </td>
-                      <td className="p-3 text-right">
-                        <button
-                          type="button"
-                          aria-expanded={openId === student.id}
-                          onClick={() =>
-                            setOpenId(openId === student.id ? null : student.id)
-                          }
-                          className="rounded-full bg-gray-900 px-4 py-1.5 text-xs font-semibold text-white"
-                        >
-                          {openId === student.id ? "Hide log" : "Session log"}
-                        </button>
-                      </td>
-                    </tr>
-
-                    {openId === student.id && (
-                      <tr className="border-b bg-gray-50">
-                        <td colSpan={5} className="p-3">
-                          {sessions.length === 0 && (
-                            <p className="text-gray-500">No sessions yet.</p>
-                          )}
-                          <ul className="space-y-1">
-                            {sessions.map((session) => {
-                              const record = records.find(
-                                (r) => r.session_id === session.id
-                              );
-                              const joinedTime = formatTime(record?.joined_at);
-                              return (
-                                <li
-                                  key={session.id}
-                                  className="flex flex-wrap justify-between gap-2 rounded-xl bg-white px-4 py-2"
-                                >
-                                  <span>
-                                    Week {session.week} ·{" "}
-                                    {formatDate(session.created_at) ?? "—"},{" "}
-                                    {formatTime(session.created_at)}
-                                  </span>
-                                  <span
-                                    className={
-                                      record?.present
-                                        ? "text-emerald-700"
-                                        : "text-red-700"
-                                    }
-                                  >
-                                    {record?.present
-                                      ? `Present${joinedTime ? ` · joined ${joinedTime}` : ""}`
-                                      : "Absent"}
-                                  </span>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-          {students.length === 0 && (
-            <p className="p-4 text-center text-gray-500">
-              No students enrolled yet.
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              {meta.name ? `${meta.name}` : ""}
+              {createdLabel ? ` · Created ${createdLabel}` : ""}
             </p>
+          </div>
+
+          {log && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-right">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Students
+                </p>
+                <p className="text-sm font-semibold text-[var(--fg)]">{students.length}</p>
+              </div>
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-right">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Lecture Days
+                </p>
+                <p className="text-sm font-semibold text-[var(--fg)]">{totalSessions}</p>
+              </div>
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-right">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Avg Rate
+                </p>
+                <p className="text-sm font-semibold text-[var(--fg)]">
+                  {avgPercentage === null ? "—" : `${avgPercentage}%`}
+                </p>
+              </div>
+            </div>
           )}
         </div>
-      )}
+
+        {error && (
+          <div className="mt-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700">
+            {error}
+          </div>
+        )}
+
+        {!error && !log && (
+          <div className="py-12 text-center text-sm text-[var(--muted)]">
+            Loading attendance log…
+          </div>
+        )}
+
+        {log && (
+          <>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:max-w-xs">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search name or roll no…"
+                  className="w-full rounded-full border border-[var(--line)] bg-[var(--bg)] py-2 pr-4 pl-10 text-xs text-[var(--fg)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: "all", label: "All" },
+                  { id: "green", label: "Good" },
+                  { id: "yellow", label: "Warning" },
+                  { id: "red", label: "At Risk" },
+                ].map((pill) => {
+                  const active = levelFilter === pill.id;
+                  return (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setLevelFilter(pill.id)}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                          : "border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--fg)]"
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--line)]">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--line)] bg-[var(--bg)] text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      <th className="px-4 py-3.5">Roll No</th>
+                      <th className="px-4 py-3.5">Student</th>
+                      <th className="px-4 py-3.5">Attended</th>
+                      <th className="px-4 py-3.5">Attendance</th>
+                      <th className="px-4 py-3.5 text-right">Session log</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--line)] bg-white">
+                    {filteredStudents.map((student) => {
+                      const sessionLogs =
+                        Array.isArray(student.session_logs) && student.session_logs.length > 0
+                          ? student.session_logs
+                          : Array.isArray(student.records)
+                            ? student.records
+                            : [];
+                      const isOpen = openId === student.id;
+
+                      return (
+                        <Fragment key={student.id}>
+                          <tr className="transition-colors hover:bg-[var(--bg)]/70">
+                            <td className="px-4 py-3.5 font-mono text-xs text-[var(--muted)]">
+                              {student.registration_number}
+                            </td>
+                            <td className="px-4 py-3.5 font-medium text-[var(--fg)]">
+                              {student.name}
+                            </td>
+                            <td className="px-4 py-3.5 text-xs font-medium text-[var(--fg)]">
+                              {student.attended} / {totalSessions}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span
+                                className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
+                                  COLORS[student.level] ??
+                                  "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]"
+                                }`}
+                              >
+                                {student.percentage === null
+                                  ? "No classes"
+                                  : `${student.percentage}%`}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 text-right">
+                              <button
+                                type="button"
+                                aria-expanded={isOpen}
+                                onClick={() => setOpenId(isOpen ? null : student.id)}
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                  isOpen
+                                    ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                                    : "border-[var(--line)] bg-white text-[var(--fg)] hover:border-[var(--accent-line)]"
+                                }`}
+                              >
+                                <span>
+                                  {isOpen
+                                    ? "Hide log"
+                                    : `Session log (${sessionLogs.length})`}
+                                </span>
+                                <ChevronDown
+                                  className={`h-3.5 w-3.5 transition-transform ${
+                                    isOpen ? "rotate-180" : ""
+                                  }`}
+                                />
+                              </button>
+                            </td>
+                          </tr>
+
+                          {isOpen && (
+                            <tr className="bg-[var(--bg)]/60">
+                              <td colSpan={5} className="px-4 py-4">
+                                {sessionLogs.length === 0 ? (
+                                  <p className="text-xs text-[var(--muted)]">
+                                    No sessions recorded yet.
+                                  </p>
+                                ) : (
+                                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                    {sessionLogs.map((entry, idx) => {
+                                      const fallbackSession = sessions.find(
+                                        (s) => s.id === entry.session_id
+                                      );
+                                      const startedAt =
+                                        entry.session_started_at ??
+                                        entry.created_at ??
+                                        fallbackSession?.created_at;
+                                      const weekNum =
+                                        entry.week ?? fallbackSession?.week ?? 1;
+                                      const joinedTime = formatTime(entry.joined_at);
+                                      const present = Boolean(entry.present);
+
+                                      return (
+                                        <div
+                                          key={entry.session_id ?? `${student.id}-${idx}`}
+                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white px-4 py-2.5 text-xs"
+                                        >
+                                          <div className="min-w-0">
+                                            <p className="font-semibold text-[var(--fg)]">
+                                              Week {weekNum}
+                                            </p>
+                                            <p className="truncate text-[var(--muted)]">
+                                              {formatDate(startedAt) ?? "—"}
+                                              {formatTime(startedAt)
+                                                ? ` · ${formatTime(startedAt)}`
+                                                : ""}
+                                            </p>
+                                          </div>
+                                          <span
+                                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                                              present
+                                                ? "bg-emerald-50 text-emerald-700"
+                                                : "bg-rose-50 text-rose-700"
+                                            }`}
+                                          >
+                                            {present ? (
+                                              <>
+                                                <CheckCircle2 className="h-3 w-3" />
+                                                Present{joinedTime ? ` · ${joinedTime}` : ""}
+                                              </>
+                                            ) : (
+                                              <>
+                                                <XCircle className="h-3 w-3" />
+                                                Absent
+                                              </>
+                                            )}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {filteredStudents.length === 0 && (
+                <p className="bg-white p-6 text-center text-sm text-[var(--muted)]">
+                  {students.length === 0
+                    ? "No students enrolled yet."
+                    : "No students match your current filter."}
+                </p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
