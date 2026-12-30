@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { BarLoader } from 'react-spinners';
 import api from '../../../../../services/axios';
 import { Plus, X } from 'lucide-react';
+import { dashItem, dashStagger } from '../../../components/DashboardEffects';
 
 function CreateSection({ onClose }) {
   const [loading, setLoading] = useState(false);
@@ -73,7 +75,10 @@ function CreateSection({ onClose }) {
       </div>
 
       {/* ---------- Form Body ---------- */}
-      <form
+      <motion.form
+        variants={dashStagger}
+        initial="hidden"
+        animate="show"
         onSubmit={handleSubmit}
         className="flex flex-1 flex-col px-8 py-8 gap-6 max-w-full"
       >
@@ -109,7 +114,7 @@ function CreateSection({ onClose }) {
         )}
 
         {/* ---------- Action Bar ---------- */}
-        <div className="mt-auto flex items-center justify-end gap-4 border-t border-[var(--line)] pt-6">
+        <motion.div variants={dashItem} className="mt-auto flex items-center justify-end gap-4 border-t border-[var(--line)] pt-6">
           <button
             type="button"
             onClick={onClose}
@@ -119,10 +124,12 @@ function CreateSection({ onClose }) {
             Cancel
           </button>
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--btn-bg)] px-7 py-3 text-sm font-medium text-[var(--btn-fg)] transition-transform hover:scale-[1.02] shadow-sm disabled:opacity-80"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--btn-bg)] px-7 py-3 text-sm font-medium text-[var(--btn-fg)] shadow-sm disabled:opacity-80 cursor-pointer"
           >
             {loading ? (
               <BarLoader color="#009ae7" width={80} height={3} />
@@ -132,16 +139,16 @@ function CreateSection({ onClose }) {
                 <span>Create</span>
               </>
             )}
-          </button>
-        </div>
-      </form>
+          </motion.button>
+        </motion.div>
+      </motion.form>
     </div>
   );
 }
 
 function Field({ label, name, id, placeholder, disabled, className = '' }) {
   return (
-    <div className={`flex flex-col gap-2 ${className}`}>
+    <motion.div variants={dashItem} className={`flex flex-col gap-2 ${className}`}>
       <label
         htmlFor={id || name}
         className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]"
@@ -158,7 +165,7 @@ function Field({ label, name, id, placeholder, disabled, className = '' }) {
         autoComplete="off"
         className="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5 text-sm text-[var(--fg)] placeholder-[var(--muted)] outline-none transition-all focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent-soft)] disabled:opacity-60"
       />
-    </div>
+    </motion.div>
   );
 }
 

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../../../../services/axios.js';
 import { 
   ArrowLeft, Users, AlertCircle, CheckCircle2, 
@@ -422,23 +423,37 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
             <div className="flex items-center gap-1 bg-[var(--bg)] p-1 rounded-xl border border-[var(--line)]">
               <button
                 onClick={() => setActiveTab('present')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`relative px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === 'present' 
-                    ? 'bg-[var(--surface)] text-[var(--fg)] shadow-sm' 
+                    ? 'text-[var(--fg)]' 
                     : 'text-[var(--muted)] hover:text-[var(--fg)]'
                 }`}
               >
-                Present ({attendanceLogs.length})
+                {activeTab === 'present' && (
+                  <motion.span
+                    layoutId="pv-live-tab-pill"
+                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-[var(--surface)] shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">Present ({attendanceLogs.length})</span>
               </button>
               <button
                 onClick={() => setActiveTab('warnings')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`relative px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === 'warnings' 
-                    ? 'bg-[var(--surface)] text-[var(--fg)] shadow-sm' 
+                    ? 'text-[var(--fg)]' 
                     : 'text-[var(--muted)] hover:text-[var(--fg)]'
                 }`}
               >
-                Alerts ({warnings.length})
+                {activeTab === 'warnings' && (
+                  <motion.span
+                    layoutId="pv-live-tab-pill"
+                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-[var(--surface)] shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">Alerts ({warnings.length})</span>
               </button>
             </div>
           </div>
@@ -452,10 +467,16 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                   <p className="text-[11px] text-[var(--muted)] mt-1">Recognized students will appear here automatically.</p>
                 </div>
               ) : (
-                attendanceLogs.map((log, index) => (
-                  <div
+                <AnimatePresence initial={false}>
+                {attendanceLogs.map((log, index) => (
+                  <motion.div
+                    layout
                     key={log.registration_number || index}
-                    className="group relative flex items-center justify-between p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--accent-line)] transition-all"
+                    initial={{ opacity: 0, x: 16, scale: 0.96 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                    className="group relative flex items-center justify-between p-3.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--accent-line)] transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent)]">
@@ -473,8 +494,9 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                     <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                       Present
                     </span>
-                  </div>
-                ))
+                  </motion.div>
+                ))}
+                </AnimatePresence>
               )
             ) : (
               warnings.length === 0 ? (
@@ -483,10 +505,16 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                   <p className="text-xs text-[var(--muted)]">No warnings or unrecognized faces.</p>
                 </div>
               ) : (
-                warnings.map((warn, index) => (
-                  <div
+                <AnimatePresence initial={false}>
+                {warnings.map((warn, index) => (
+                  <motion.div
+                    layout
                     key={index}
-                    className="group relative flex items-start justify-between p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 transition-all"
+                    initial={{ opacity: 0, x: 16, scale: 0.96 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                    className="group relative flex items-start justify-between p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 transition-colors"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/10 text-xs font-semibold text-rose-600">
@@ -501,8 +529,9 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                         </p>
                       </div>
                     </div>
-                  </div>
-                ))
+                  </motion.div>
+                ))}
+                </AnimatePresence>
               )
             )}
           </div>
