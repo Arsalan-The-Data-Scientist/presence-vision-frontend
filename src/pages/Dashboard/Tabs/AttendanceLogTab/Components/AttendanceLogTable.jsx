@@ -3,9 +3,9 @@ import { ArrowLeft, CheckCircle2, ChevronDown, Search, XCircle } from "lucide-re
 import api from "../../../../../services/axios";
 
 const COLORS = {
-  green: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  yellow: "bg-amber-50 text-amber-700 border-amber-200",
-  red: "bg-rose-50 text-rose-700 border-rose-200",
+  green: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+  yellow: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+  red: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
 };
 
 const formatDate = (value) => {
@@ -91,7 +91,7 @@ export default function AttendanceLogTable({ section, onBack }) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[2rem] border border-[var(--line)] bg-white p-6 text-[var(--fg)] shadow-sm">
+      <div className="rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 text-[var(--fg)] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-5">
           <div>
             <button
@@ -145,7 +145,7 @@ export default function AttendanceLogTable({ section, onBack }) {
         </div>
 
         {error && (
-          <div className="mt-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700">
+          <div className="mt-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
             {error}
           </div>
         )}
@@ -166,7 +166,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search name or roll no…"
-                  className="w-full rounded-full border border-[var(--line)] bg-[var(--bg)] py-2 pr-4 pl-10 text-xs text-[var(--fg)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:bg-white focus:outline-none"
+                  className="w-full rounded-full border border-[var(--line)] bg-[var(--bg)] py-2 pr-4 pl-10 text-xs text-[var(--fg)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none"
                 />
               </div>
 
@@ -186,7 +186,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         active
                           ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                          : "border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--fg)]"
+                          : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]"
                       }`}
                     >
                       {pill.label}
@@ -208,7 +208,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                       <th className="px-4 py-3.5 text-right">Session log</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--line)] bg-white">
+                  <tbody className="divide-y divide-[var(--line)] bg-[var(--surface)]">
                     {filteredStudents.map((student) => {
                       const sessionLogs =
                         Array.isArray(student.session_logs) && student.session_logs.length > 0
@@ -250,7 +250,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                   isOpen
                                     ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                                    : "border-[var(--line)] bg-white text-[var(--fg)] hover:border-[var(--accent-line)]"
+                                    : "border-[var(--line)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--accent-line)]"
                                 }`}
                               >
                                 <span>
@@ -292,7 +292,7 @@ export default function AttendanceLogTable({ section, onBack }) {
                                       return (
                                         <div
                                           key={entry.session_id ?? `${student.id}-${idx}`}
-                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white px-4 py-2.5 text-xs"
+                                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs"
                                         >
                                           <div className="min-w-0">
                                             <p className="font-semibold text-[var(--fg)]">
@@ -308,8 +308,8 @@ export default function AttendanceLogTable({ section, onBack }) {
                                           <span
                                             className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                                               present
-                                                ? "bg-emerald-50 text-emerald-700"
-                                                : "bg-rose-50 text-rose-700"
+                                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                                : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
                                             }`}
                                           >
                                             {present ? (
@@ -340,7 +340,7 @@ export default function AttendanceLogTable({ section, onBack }) {
               </div>
 
               {filteredStudents.length === 0 && (
-                <p className="bg-white p-6 text-center text-sm text-[var(--muted)]">
+                <p className="bg-[var(--surface)] p-6 text-center text-sm text-[var(--muted)]">
                   {students.length === 0
                     ? "No students enrolled yet."
                     : "No students match your current filter."}

@@ -97,7 +97,7 @@ export default function AttendanceTab({ isActive = true, staffDetails }) {
                         key={section.id ?? section._id ?? section.name}
                         type="button"
                         onClick={() => setSelectedSection(section)}
-                        className="group relative overflow-hidden text-left rounded-[2rem] border border-[var(--line)] bg-white p-6 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-line)] hover:shadow-xl cursor-pointer"
+                        className="group relative overflow-hidden text-left rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-line)] hover:shadow-xl cursor-pointer"
                     >
                         <div className="relative flex items-start justify-between gap-3">
                             <span className="inline-flex items-center rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">

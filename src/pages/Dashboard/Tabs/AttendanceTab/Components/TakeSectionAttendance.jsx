@@ -276,11 +276,11 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
       <canvas ref={canvasRef} className="hidden" />
 
       {/* Top Header Bar */}
-      <div className="w-full h-[10%] min-h-[64px] flex items-center justify-between px-6 border-b border-[var(--line)] bg-white/50 backdrop-blur-md shrink-0">
+      <div className="w-full h-[10%] min-h-[64px] flex items-center justify-between px-6 border-b border-[var(--line)] bg-[var(--surface-50)] backdrop-blur-md shrink-0">
         <div className="flex items-center gap-4">
           <button
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--line)] bg-white text-sm font-medium text-[var(--fg)] hover:border-[var(--accent-line)] transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--line)] bg-[var(--surface)] text-sm font-medium text-[var(--fg)] hover:border-[var(--accent-line)] transition-all shadow-sm cursor-pointer"
           >
             <ArrowLeft size={16} />
             <span>Back to Sections</span>
@@ -303,8 +303,8 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
             onClick={() => setIsStreaming(!isStreaming)}
             className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-all cursor-pointer ${
               isStreaming 
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700' 
-                : 'border-amber-500/30 bg-amber-500/10 text-amber-700'
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' 
+                : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
             }`}
           >
             {isStreaming ? '● AI Scanning Active' : '○ AI Scanning Paused'}
@@ -317,7 +317,7 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
 
           <button
             onClick={handleEndSession}
-            className="px-4 py-2 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700 text-xs font-medium hover:bg-rose-500/20 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-medium hover:bg-rose-500/20 transition-all cursor-pointer"
           >
             Finish & Close Session
           </button>
@@ -394,17 +394,17 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
           </div>
 
           {/* Quick Statistics Bar */}
-          <div className="rounded-xl border border-[var(--line)] bg-white p-3.5 shrink-0 flex items-center justify-between text-xs">
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 shrink-0 flex items-center justify-between text-xs">
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[var(--fg)]">Present Count:</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 font-bold border border-emerald-500/20">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20">
                   {attendanceLogs.length}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[var(--fg)]">Unregistered Alerts:</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-700 font-bold border border-rose-500/20">
+                <span className="px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold border border-rose-500/20">
                   {warnings.length}
                 </span>
               </div>
@@ -415,7 +415,7 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
         </div>
 
         {/* RIGHT SIDE: 30% - Live Attendance Roster & Warnings */}
-        <div className="lg:col-span-3 h-full flex flex-col rounded-[2.5rem] border border-[var(--line)] bg-white p-5 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] overflow-hidden">
+        <div className="lg:col-span-3 h-full flex flex-col rounded-[2.5rem] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] overflow-hidden">
           
           {/* Tabs for Present vs Warnings */}
           <div className="flex items-center justify-between pb-3.5 border-b border-[var(--line)]">
@@ -424,7 +424,7 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                 onClick={() => setActiveTab('present')}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   activeTab === 'present' 
-                    ? 'bg-white text-[var(--fg)] shadow-sm' 
+                    ? 'bg-[var(--surface)] text-[var(--fg)] shadow-sm' 
                     : 'text-[var(--muted)] hover:text-[var(--fg)]'
                 }`}
               >
@@ -434,7 +434,7 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                 onClick={() => setActiveTab('warnings')}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   activeTab === 'warnings' 
-                    ? 'bg-white text-[var(--fg)] shadow-sm' 
+                    ? 'bg-[var(--surface)] text-[var(--fg)] shadow-sm' 
                     : 'text-[var(--muted)] hover:text-[var(--fg)]'
                 }`}
               >
@@ -470,7 +470,7 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
+                    <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                       Present
                     </span>
                   </div>
@@ -493,8 +493,8 @@ function TakeSectionAttendance({ section, onClose, onSuccess }) {
                         !
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-sm font-semibold text-rose-900 truncate">{warn.student_name}</h4>
-                        <p className="text-[11px] text-rose-700 font-mono truncate">{warn.message}</p>
+                        <h4 className="text-sm font-semibold text-rose-900 dark:text-rose-200 truncate">{warn.student_name}</h4>
+                        <p className="text-[11px] text-rose-700 dark:text-rose-300 font-mono truncate">{warn.message}</p>
                         <p className="text-[10px] text-[var(--muted)] flex items-center gap-1 mt-0.5">
                           <Clock size={10} />
                           {new Date(warn.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}

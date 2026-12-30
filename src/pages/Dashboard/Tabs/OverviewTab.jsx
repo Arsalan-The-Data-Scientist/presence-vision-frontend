@@ -22,7 +22,7 @@ export default function OverviewTab({ onSelectSection }) {
   const METRICS = [
     { label: 'Assigned Classes', value: MOCK_SECTIONS.length, icon: BookOpen, valueClass: 'text-[var(--fg)]' },
     { label: 'Total Enrolled Students', value: totalEnrolled, icon: Users, valueClass: 'text-[var(--fg)]' },
-    { label: 'Avg. Attendance Rate', value: '91.4%', icon: TrendingUp, valueClass: 'text-emerald-600' },
+    { label: 'Avg. Attendance Rate', value: '91.4%', icon: TrendingUp, valueClass: 'text-emerald-600 dark:text-emerald-400' },
   ];
 
   return (
@@ -33,7 +33,7 @@ export default function OverviewTab({ onSelectSection }) {
         {METRICS.map(({ label, value, icon: Icon, valueClass }) => (
           <div
             key={label}
-            className="group relative rounded-[2rem] border border-[var(--line)] bg-white/70 p-6 sm:p-8 backdrop-blur-xl transition-all duration-300 hover:border-[var(--accent-line)] hover:shadow-lg"
+            className="group relative rounded-[2rem] border border-[var(--line)] bg-[var(--surface-70)] p-6 sm:p-8 backdrop-blur-xl transition-all duration-300 hover:border-[var(--accent-line)] hover:shadow-lg"
           >
             <div className="flex items-start justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
@@ -67,7 +67,7 @@ export default function OverviewTab({ onSelectSection }) {
           {MOCK_SECTIONS.map((sec) => (
             <div
               key={sec.id}
-              className="group rounded-[2.5rem] border border-[var(--line)] bg-white p-8 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:border-[var(--accent-line)] hover:shadow-xl flex flex-col justify-between"
+              className="group rounded-[2.5rem] border border-[var(--line)] bg-[var(--surface)] p-8 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:border-[var(--accent-line)] hover:shadow-xl flex flex-col justify-between"
             >
               <div>
                 <div className="flex justify-between items-start">

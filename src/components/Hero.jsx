@@ -105,7 +105,7 @@ export default function Hero() {
       </motion.div>
 
       <div className="relative mx-auto w-full max-w-[1400px] px-5 sm:px-8">
-        <span className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/70 px-4 py-1.5 text-xs font-medium text-[var(--muted)] backdrop-blur">
+        <span className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-70)] px-4 py-1.5 text-xs font-medium text-[var(--muted)] backdrop-blur">
           <GraduationCap size={14} className="text-[var(--accent)]" /> Smart attendance for schools, colleges and universities
         </span>
 
@@ -140,7 +140,7 @@ export default function Hero() {
             scale: frameScale,
             borderRadius: frameRadius,
             transformOrigin: '50% 0%',
-            background: 'radial-gradient(75% 100% at 50% 35%, #ffffff, var(--card))',
+            background: 'radial-gradient(75% 100% at 50% 35%, var(--surface), var(--card))',
           }}
           className="relative aspect-[4/3] overflow-hidden border border-[var(--line)] sm:aspect-[16/8]"
         >
@@ -148,7 +148,7 @@ export default function Hero() {
             aria-hidden
             className="absolute inset-0 opacity-70"
             style={{
-              backgroundImage: 'radial-gradient(rgba(0,0,0,.16) 1px, transparent 1.3px)',
+              backgroundImage: 'radial-gradient(var(--dot) 1px, transparent 1.3px)',
               backgroundSize: '24px 24px',
               maskImage: 'radial-gradient(60% 80% at 50% 50%, #000, transparent 80%)',
               WebkitMaskImage: 'radial-gradient(60% 80% at 50% 50%, #000, transparent 80%)',
@@ -160,7 +160,7 @@ export default function Hero() {
               <span key={d} aria-hidden className="pv-ring absolute aspect-square h-[78%] rounded-full border border-[var(--accent-line)]" style={{ animationDelay: `${d}s` }} />
             ))}
 
-            <div className="relative aspect-[4/5] h-[66%] rounded-[28px] border-2 border-[var(--accent-line)] bg-white/80 shadow-[0_30px_80px_-30px_rgba(61,90,254,0.5)] backdrop-blur">
+            <div className="relative aspect-[4/5] h-[66%] rounded-[28px] border-2 border-[var(--accent-line)] bg-[var(--surface-80)] shadow-[0_30px_80px_-30px_rgba(61,90,254,0.5)] backdrop-blur">
               <i className="absolute left-3 top-3 h-4 w-4 rounded-tl-lg border-l-2 border-t-2 border-[var(--accent)]" />
               <i className="absolute right-3 top-3 h-4 w-4 rounded-tr-lg border-r-2 border-t-2 border-[var(--accent)]" />
               <i className="absolute bottom-3 left-3 h-4 w-4 rounded-bl-lg border-b-2 border-l-2 border-[var(--accent)]" />
@@ -183,7 +183,7 @@ export default function Hero() {
           <FloatTile y={t3} icon={Bell} className="left-[16%] bottom-[14%]" />
           <FloatTile y={t4} icon={Users} className="right-[15%] bottom-[16%]" />
 
-          <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/90 px-3.5 py-1.5 text-xs font-medium text-[var(--fg)]">
+          <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-90)] px-3.5 py-1.5 text-xs font-medium text-[var(--fg)]">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />Main Gate Camera 01 · Live
           </span>
         </motion.div>

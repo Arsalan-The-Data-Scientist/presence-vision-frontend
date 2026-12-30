@@ -87,6 +87,26 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --pv-bg: #f7f7f4;
+  --pv-bg-80: rgba(247, 247, 244, 0.82);
+  --pv-bg-95: rgba(247, 247, 244, 0.96);
+  --pv-bg-60: rgba(247, 247, 244, 0.62);
+  --pv-card: #ecece7;
+  --pv-surface: #ffffff;
+  --pv-surface-50: rgba(255, 255, 255, 0.5);
+  --pv-surface-70: rgba(255, 255, 255, 0.7);
+  --pv-surface-80: rgba(255, 255, 255, 0.8);
+  --pv-surface-90: rgba(255, 255, 255, 0.9);
+  --pv-fg: #0d0d0f;
+  --pv-muted: #6b6b66;
+  --pv-line: rgba(0, 0, 0, 0.1);
+  --pv-dot: rgba(0, 0, 0, 0.16);
+  --pv-chip: rgba(255, 255, 255, 0.92);
+  --pv-btn-bg: #0d0d0f;
+  --pv-btn-fg: #f7f7f4;
+  --pv-accent: rgb(0, 154, 231);
+  --pv-accent-soft: rgba(0, 154, 231, 0.1);
+  --pv-accent-line: rgba(0, 154, 231, 0.35);
 }
 
 :root.dark,
@@ -125,6 +145,26 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --pv-bg: #0d0d0f;
+  --pv-bg-80: rgba(13, 13, 15, 0.82);
+  --pv-bg-95: rgba(13, 13, 15, 0.96);
+  --pv-bg-60: rgba(13, 13, 15, 0.62);
+  --pv-card: #18181b;
+  --pv-surface: #1e1e22;
+  --pv-surface-50: rgba(24, 24, 27, 0.72);
+  --pv-surface-70: rgba(30, 30, 34, 0.72);
+  --pv-surface-80: rgba(30, 30, 34, 0.82);
+  --pv-surface-90: rgba(30, 30, 34, 0.92);
+  --pv-fg: #f7f7f4;
+  --pv-muted: #a1a1aa;
+  --pv-line: rgba(255, 255, 255, 0.12);
+  --pv-dot: rgba(255, 255, 255, 0.16);
+  --pv-chip: rgba(24, 24, 27, 0.92);
+  --pv-btn-bg: #f7f7f4;
+  --pv-btn-fg: #0d0d0f;
+  --pv-accent: rgb(56, 189, 248);
+  --pv-accent-soft: rgba(56, 189, 248, 0.14);
+  --pv-accent-line: rgba(56, 189, 248, 0.35);
 }
 
 @layer base {

@@ -39,7 +39,7 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label="Theme selector"
-      className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted p-1"
+      className="inline-flex items-center gap-0.5 rounded-full border border-border bg-secondary p-1"
     >
       {OPTIONS.map(({ value, label, icon }) => {
         const isActive = theme === value;
@@ -51,7 +51,7 @@ export function ThemeToggle() {
             aria-label={`${label} theme`}
             aria-pressed={isActive}
             onClick={() => setTheme(value)}
-            className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors ${
+            className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${
               isActive
                 ? 'bg-background text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
