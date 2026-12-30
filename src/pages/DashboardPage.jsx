@@ -146,7 +146,7 @@ export default function App() {
         }`}
       >
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-100 shrink-0">
+        <Link to={'/'} className="h-16 flex items-center justify-between px-6 border-b border-slate-100 shrink-0">
           <div className="flex items-center gap-2 text-indigo-600">
             <UserCheck className="w-6 h-6" />
             <Link to={'/'} className="text-xl font-bold tracking-tight text-slate-900">
@@ -159,7 +159,7 @@ export default function App() {
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
+        </Link>
 
         {/* Navigation */}
         <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
